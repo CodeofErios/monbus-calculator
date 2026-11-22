@@ -45,9 +45,9 @@ body[data-page="data"] #resetCalc,body[data-page="data"] .awake-quick-buttons{di
 .stats{margin-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 8px;color:#aab4cc;font-size:11px}
 .stats span{display:flex;justify-content:space-between;background:#151c2f;border-radius:6px;padding:5px 6px}.stats b{color:#fff}
 .notice{font-size:11px;line-height:1.6;color:#8f9bb5;margin-top:9px}
-.modal{display:none;position:fixed;z-index:100;inset:0;background:#000b;align-items:flex-end;justify-content:center}
-.modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow:auto;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal{display:none;position:fixed;z-index:10000;inset:0;background:#000b;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));scroll-padding-bottom:112px}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:sticky;bottom:12px;z-index:2}
 footer{text-align:center;color:#68728b;font-size:10px;padding:8px}
 .rune-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rune-grid>div{background:#1d2740;border:1px solid #303b59;border-radius:10px;padding:8px}.rune-grid span{display:block;font-size:12px;color:#aab4cc;margin-bottom:5px}.rune-grid input{width:100%}.hint{font-size:11px;color:#aab4cc;margin-top:7px;line-height:1.5}
 .stat-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -3993,7 +3993,7 @@ body[data-theme="rpg"][data-color-theme="stratos_color"] :is(.modal-box,.v2-dial
 body[data-theme="rpg"][data-color-theme="stratos_white"] :is(.modal-box,.v2-dialog){
  background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(222,241,253,.72))!important;
 }
-body .modal{position:fixed!important;z-index:100!important}
+body .modal{position:fixed!important;z-index:10000!important}
 
 /* --- Stratos Color background refresh based on approved preview image --- */
 body[data-theme="rpg"][data-color-theme="stratos_color"]{position:relative;overflow-x:hidden}
@@ -6808,7 +6808,7 @@ function resetModal(){
  if($("dataImageFile"))$("dataImageFile").value="";
  setDataImagePreview("");
 }
-function add(){editId=null;$("modalTitle").textContent="データを追加";resetModal();if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";$("modal").classList.add("open")}
+function add(){editId=null;$("modalTitle").textContent="データを追加";resetModal();if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";$("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0}
 function edit(id){
  var x=db[manager].find(function(a){return a.id===id});if(!x)return;
  editId=id;$("modalTitle").textContent="データを編集";$("dataName").value=x.name;
@@ -6823,7 +6823,7 @@ function edit(id){
  if($("dataWeaponType"))$("dataWeaponType").value=manager==="weapons"?(x.weapon_type||""):"";
  $("statHp").value=x.stats.hp||0;$("statSp").value=x.stats.sp||0;$("statAtk").value=x.stats.atk||0;$("statDef").value=x.stats.def||0;$("statSpd").value=x.stats.spd||0;$("statCrit").value=x.stats.crit||0;
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl=x.image_url||"";if($("dataImageFile"))$("dataImageFile").value="";setDataImagePreview(currentEditImageUrl);
- $("modal").classList.add("open")
+ $("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0
 }
 function close(){ $("modal").classList.remove("open") }
 async function saveItem(){
