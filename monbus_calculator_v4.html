@@ -47,7 +47,7 @@ body[data-page="data"] #resetCalc,body[data-page="data"] .awake-quick-buttons{di
 .notice{font-size:11px;line-height:1.6;color:#8f9bb5;margin-top:9px}
 .modal{display:none;position:fixed;z-index:10000;inset:0;background:#000b;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));scroll-padding-bottom:112px}
-.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:sticky;bottom:12px;z-index:2}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:static;bottom:auto;z-index:auto}
 footer{text-align:center;color:#68728b;font-size:10px;padding:8px}
 .rune-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rune-grid>div{background:#1d2740;border:1px solid #303b59;border-radius:10px;padding:8px}.rune-grid span{display:block;font-size:12px;color:#aab4cc;margin-bottom:5px}.rune-grid input{width:100%}.hint{font-size:11px;color:#aab4cc;margin-top:7px;line-height:1.5}
 .stat-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -4592,6 +4592,15 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
       <div class="v2-stat-tile v2-crit"><span>クリティカル</span><strong>—</strong></div>
     </div>
     <div id="v2PassiveMatchDetails" class="v2-passive-match" aria-live="polite"></div>
+    <div id="v4ExportPanel" class="v4-export-panel" aria-labelledby="v4ExportTitle">
+      <div class="v4-export-head">
+        <h3 id="v4ExportTitle">選択中の構成・予測ステータス（コピー用）</h3>
+        <button type="button" id="v4ExportCopy" class="v2-button v2-button-mint" disabled>テキストを一括コピー</button>
+      </div>
+      <p class="v4-export-hint">選択中の1体を表示します。キャラ・装備・ルーン・パッシブ・ギルド補正などを変更すると自動更新されます。</p>
+      <textarea id="v4ExportText" class="v4-export-text" rows="17" readonly spellcheck="false" aria-label="選択中のキャラクター構成と最終予測ステータス">キャラクターを選択してください。</textarea>
+      <div id="v4ExportStatus" class="v4-export-status" role="status" aria-live="polite">キャラクター選択後にコピーできます。</div>
+    </div>
   </section>
 
   <section class="v2-summary v2-frame">
@@ -4897,12 +4906,12 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
 <div class="group" id="weaponTypeModalGroup" style="display:none"><label>武器種</label><select id="dataWeaponType">
 <option value="">未設定</option><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓">弓</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option>
 </select></div>
-<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value=""></div>
 <div class="modal-actions">
 <button id="cancelModal" class="btn secondary" type="button">キャンセル</button>
 <button id="saveItem" class="btn" type="button">保存</button>
@@ -5963,6 +5972,108 @@ function v4DetailHide(){
  if(v4DetailFocusReturn&&typeof v4DetailFocusReturn.focus==='function')v4DetailFocusReturn.focus({preventScroll:true});
 }
 
+/* Version4: selected-slot calculation breakdown / plain-text export.
+   The final figures come directly from v2Computed (the ordinary calc() output);
+   do not duplicate the formula here. */
+function v4ExportNumber(n){
+ var v=Number(n);
+ return (Number.isFinite(v)?v:0).toLocaleString('ja-JP');
+}
+function v4ExportSignedPercent(n){
+ var v=Number(n)||0;
+ return (v>0?'+':'')+v4ExportNumber(v)+'%';
+}
+function v4ExportStatRows(stats){
+ var vals=stats||{};
+ var pairs=[['hp','sp'],['atk','def'],['spd','crit']];
+ return pairs.map(function(pair){return '  '+pair.map(function(k){return v2Labels[k]+' '+v4ExportNumber(vals[k]);}).join(' / ');});
+}
+function v4ExportAwakeRow(name,stats){
+ var parts=v2Stats.filter(function(k){return Number((stats||{})[k])!==0;}).map(function(k){return v2Labels[k]+' '+v4ExportSignedPercent(stats[k]);});
+ return '  '+name+'：'+(parts.length?parts.join(' / '):'0%（補正なし）');
+}
+function v4ExportTarget(p){
+ if(p.target_mode==='all')return '全属性・全種族';
+ if(p.target_mode==='limited'){
+  var groups=[];
+  if(Array.isArray(p.target_elements)&&p.target_elements.length)groups.push('属性：'+p.target_elements.join('・'));
+  if(Array.isArray(p.target_races)&&p.target_races.length)groups.push('種族：'+p.target_races.join('・'));
+  return groups.join(' / ')||'対象未設定';
+ }
+ return '対象条件未設定';
+}
+function v4ExportTextForSlot(index){
+ var slot=v2State.slots[index],sh=v2State.shared;
+ var c=v2Find('characters',slot.character),w=v2Find('weapons',slot.weapon),t=v2Find('talismans',slot.talisman);
+ var computed=v2Computed[index];
+ var lines=['【モンバス計算機 Version4】','編成枠：'+(index+1)+' / 5'];
+ function addItem(label,d){
+  lines.push('', '【'+label+'】'+(d?d.name:'未選択'));
+  if(d)lines.push.apply(lines,v4ExportStatRows(d.stats));
+ }
+ addItem('キャラクター（本来のステータス）',c);
+ if(c)lines.push('  属性：'+(c.element||'未設定')+' / 種族：'+(c.race||'未設定'));
+ addItem('武器（本来のステータス）',w);
+ addItem('タリスマン（本来のステータス）',t);
+ lines.push('','【覚醒値（各本来ステータスへの補正）】');
+ lines.push(v4ExportAwakeRow('キャラクター',slot.awake));
+ lines.push(v4ExportAwakeRow('武器',slot.weaponAwake));
+ lines.push(v4ExportAwakeRow('タリスマン',slot.talismanAwake));
+ lines.push('','【ルーン値】');
+ lines.push.apply(lines,v4ExportStatRows(sh.rune));
+ lines.push('','【適用されるパッシブ値】');
+ var applied=0;
+ function showPassive(id,label){
+  var p=v2Find('passives',id);
+  if(!p||!passiveRuleMatches(p,c))return;
+  var bonuses=v2Stats.filter(function(k){return Number(p.stats[k])!==0;}).map(function(k){return v2Labels[k]+' '+v4ExportSignedPercent(p.stats[k]);});
+  if(!bonuses.length)return;
+  applied++;
+  lines.push('  '+label+'：'+p.name+'（対象 '+v4ExportTarget(p)+'）');
+  lines.push('    '+bonuses.join(' / '));
+ }
+ sh.passives.forEach(function(id,i){showPassive(id,(i+1)+'枠目');});
+ if(sh.guild==='oipoka'&&sh.oipoka)showPassive(sh.oipoka,'おいポカ追加');
+ if(!applied)lines.push('  適用されるパッシブなし');
+ if(!passiveMatchingActive()&&applied)lines.push('  ※対象判定OFFのため、選択済みパッシブは対象条件に関わらず適用');
+ var guild={normal:'ギルドバトル以外（倍率補正なし）',guild:'ギルドバトル中（HP×5）',attack:'ギルドバトル中・攻撃時（HP×6）',oipoka:'ギルドバトル中・おいポカ時（HP×6、その後全ステータス×1.2）'};
+ lines.push('','【ギルドバトル補正】'+(guild[sh.guild]||guild.normal));
+ var buffs=['atk','def','spd'].filter(function(k){return Number(sh.buff[k])!==0;}).map(function(k){return v2Labels[k]+' '+v4ExportSignedPercent(sh.buff[k]);});
+ lines.push('','【バフ／デバフ（最後に反映）】'+(buffs.length?buffs.join(' / '):'なし'));
+ lines.push('','【最終予測ステータス（ギルドバトル効果反映後）】');
+ if(computed)lines.push.apply(lines,v4ExportStatRows(computed));
+ else lines.push('  未計算（キャラクターを選択してください）');
+ return lines.join('\n');
+}
+function v4UpdateExportText(){
+ var field=$('v4ExportText'),btn=$('v4ExportCopy'),status=$('v4ExportStatus');
+ if(!field||!btn)return;
+ var value=v4ExportTextForSlot(v2State.active);
+ if(field.value!==value){field.value=value;if(status)status.textContent='表示中の構成をまとめてコピーできます。';}
+ var ready=!!v2Computed[v2State.active];
+ btn.disabled=!ready;
+ if(!ready&&status)status.textContent='キャラクター選択後にコピーできます。';
+}
+async function v4CopyExportText(){
+ var field=$('v4ExportText'),status=$('v4ExportStatus');
+ if(!field||!field.value||!v2Computed[v2State.active])return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){
+   await navigator.clipboard.writeText(field.value);
+  }else{
+   var oldStart=field.selectionStart,oldEnd=field.selectionEnd;
+   field.focus({preventScroll:true});field.select();
+   var success=document.execCommand('copy');
+   field.setSelectionRange(oldStart,oldEnd);
+   if(!success)throw new Error('コピーが許可されませんでした');
+  }
+  if(status)status.textContent='コピーしました。SNSやメモに貼り付けできます。';
+ }catch(err){
+  if(status)status.textContent='自動コピーできませんでした。テキスト欄を長押ししてコピーしてください。';
+  console.warn('Version4 テキストコピー失敗',err);
+ }
+}
+
 function v2Render(){
  var active=v2State.active,slot=v2State.slots[active],sh=v2State.shared;
  $("v2PartyCards").innerHTML=v2State.slots.map(function(s,i){
@@ -6031,6 +6142,7 @@ function v2Render(){
  v3ShowPassiveMatchSummary();
  v3PresetRenderComparison();
  v4DetailRefresh();
+ v4UpdateExportText();
  var c=v2Find('characters',slot.character),allowed=v3AllowedWeaponTypes(),info=$('v2WeaponAllowedInfo');
  if(info)info.textContent=!c?'キャラクターを選択すると装備可能な武器種を表示します。':allowed?'装備可能な武器種：'+allowed.join('・'):'装備可能な武器種は未登録（全種類を選択可能）';
  v2ApplyImageVisibility();
@@ -6159,6 +6271,7 @@ function v2ResetSlot(){if(!confirm((v2State.active+1)+"体目のキャラクタ�
  v2State.slots[i]=v2NewSlot();v2CalculateAndRender(true);trackCalculationInteraction();}
 function v2ResetAll(){if(!confirm("5体の編成とパーティ共通設定をすべて初期化しますか？"))return;v2State=v2NewParty();v2CalculateAndRender(true);trackCalculationInteraction();}
 function v2Bind(){
+ $("v4ExportCopy").addEventListener('click',v4CopyExportText);
  $("v2App").addEventListener('click',function(e){
   var buffToggle=e.target.closest('[data-buff-toggle]');
   if(buffToggle){e.preventDefault();v4ToggleBuffSign(buffToggle.dataset.buffToggle);return;}
@@ -6803,7 +6916,7 @@ function resetModal(){
  if($("dataWeaponType"))$("dataWeaponType").value="";
  if($('dataLinkedPassiveFilter'))$('dataLinkedPassiveFilter').value='';
  v3RenderPassiveLinkOptions('');
- ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=0});
+ ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=""});
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl="";
  if($("dataImageFile"))$("dataImageFile").value="";
  setDataImagePreview("");
@@ -6821,7 +6934,7 @@ function edit(id){
  updateMetaEditorVisibility();
  if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";
  if($("dataWeaponType"))$("dataWeaponType").value=manager==="weapons"?(x.weapon_type||""):"";
- $("statHp").value=x.stats.hp||0;$("statSp").value=x.stats.sp||0;$("statAtk").value=x.stats.atk||0;$("statDef").value=x.stats.def||0;$("statSpd").value=x.stats.spd||0;$("statCrit").value=x.stats.crit||0;
+ $("statHp").value=x.stats.hp||"";$("statSp").value=x.stats.sp||"";$("statAtk").value=x.stats.atk||"";$("statDef").value=x.stats.def||"";$("statSpd").value=x.stats.spd||"";$("statCrit").value=x.stats.crit||"";
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl=x.image_url||"";if($("dataImageFile"))$("dataImageFile").value="";setDataImagePreview(currentEditImageUrl);
  $("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0
 }
@@ -8375,6 +8488,34 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] #calcPage #v2App #
     0 0 6px 2px rgba(129,255,255,.99),
     0 0 14px 4px rgba(0,225,255,.89),
     0 0 25px 6px rgba(0,129,255,.66)!important;
+}
+
+/* Version4 copy text: scoped to the existing final-status panel; no theme changes. */
+#v2ResultArea #v4ExportPanel{
+ margin:13px 10px 7px;padding:12px;
+ border:1px solid rgba(159,226,244,.72);border-radius:13px;
+ background:rgba(7,37,56,.24);box-sizing:border-box;min-width:0;
+}
+#v4ExportPanel .v4-export-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+#v4ExportPanel #v4ExportTitle{margin:0;color:#f7fdff;font-size:clamp(13px,2.8vw,17px);line-height:1.45;font-weight:800}
+#v4ExportPanel #v4ExportCopy{width:auto!important;margin:0!important;min-height:40px;padding:7px 12px;font-size:13px;white-space:normal}
+#v4ExportPanel #v4ExportCopy:disabled{cursor:not-allowed;opacity:.55}
+#v4ExportPanel .v4-export-hint{margin:4px 0 9px;color:#e4f7fc;font-size:12px;line-height:1.55}
+#v4ExportPanel #v4ExportText{
+ display:block;width:100%;min-width:0;box-sizing:border-box;
+ min-height:300px;max-height:70vh;resize:vertical;overflow:auto;
+ padding:11px 10px;border-radius:9px;border:1px solid #92c7dd;
+ background:#f4fbff;color:#183546;-webkit-text-fill-color:#183546;
+ font-family:ui-monospace,SFMono-Regular,Consolas,'Noto Sans JP',monospace;
+ font-size:12px;line-height:1.7;letter-spacing:0;white-space:pre;
+}
+#v4ExportPanel .v4-export-status{min-height:1.5em;margin-top:7px;color:#d8f8ff;font-size:12px;line-height:1.4}
+@media(max-width:480px){
+ #v2ResultArea #v4ExportPanel{margin:12px 7px 5px;padding:10px 8px}
+ #v4ExportPanel .v4-export-head{align-items:stretch}
+ #v4ExportPanel #v4ExportTitle{flex:1 1 100%}
+ #v4ExportPanel #v4ExportCopy{width:100%!important}
+ #v4ExportPanel #v4ExportText{font-size:11.5px;min-height:330px}
 }
 </style>
 
