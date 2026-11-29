@@ -47,7 +47,7 @@ body[data-page="data"] #resetCalc,body[data-page="data"] .awake-quick-buttons{di
 .notice{font-size:11px;line-height:1.6;color:#8f9bb5;margin-top:9px}
 .modal{display:none;position:fixed;z-index:10000;inset:0;background:#000b;align-items:flex-end;justify-content:center}
 .modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));scroll-padding-bottom:112px}
-.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:sticky;bottom:12px;z-index:2}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:static;bottom:auto;z-index:auto}
 footer{text-align:center;color:#68728b;font-size:10px;padding:8px}
 .rune-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rune-grid>div{background:#1d2740;border:1px solid #303b59;border-radius:10px;padding:8px}.rune-grid span{display:block;font-size:12px;color:#aab4cc;margin-bottom:5px}.rune-grid input{width:100%}.hint{font-size:11px;color:#aab4cc;margin-top:7px;line-height:1.5}
 .stat-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -3254,12 +3254,12 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
 <div class="group" id="weaponTypeModalGroup" style="display:none"><label>武器種</label><select id="dataWeaponType">
 <option value="">未設定</option><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓">弓</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option>
 </select></div>
-<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value=""></div>
 <div class="modal-actions">
 <button id="cancelModal" class="btn secondary" type="button">キャンセル</button>
 <button id="saveItem" class="btn" type="button">保存</button>
@@ -5048,7 +5048,7 @@ function resetModal(){
  if($("dataWeaponType"))$("dataWeaponType").value="";
  if($('dataLinkedPassiveFilter'))$('dataLinkedPassiveFilter').value='';
  v3RenderPassiveLinkOptions('');
- ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=0});
+ ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=""});
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl="";
  if($("dataImageFile"))$("dataImageFile").value="";
  setDataImagePreview("");
@@ -5066,7 +5066,7 @@ function edit(id){
  updateMetaEditorVisibility();
  if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";
  if($("dataWeaponType"))$("dataWeaponType").value=manager==="weapons"?(x.weapon_type||""):"";
- $("statHp").value=x.stats.hp||0;$("statSp").value=x.stats.sp||0;$("statAtk").value=x.stats.atk||0;$("statDef").value=x.stats.def||0;$("statSpd").value=x.stats.spd||0;$("statCrit").value=x.stats.crit||0;
+ $("statHp").value=x.stats.hp||"";$("statSp").value=x.stats.sp||"";$("statAtk").value=x.stats.atk||"";$("statDef").value=x.stats.def||"";$("statSpd").value=x.stats.spd||"";$("statCrit").value=x.stats.crit||"";
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl=x.image_url||"";if($("dataImageFile"))$("dataImageFile").value="";setDataImagePreview(currentEditImageUrl);
  $("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0
 }
