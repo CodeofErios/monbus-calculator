@@ -1408,6 +1408,13 @@ body[data-theme="rpg"][data-color-theme="stratos_color"] textarea{
   border-color:#73c8ff!important;
 }
 
+
+/* データ管理：キャラクター／パッシブの属性・種族絞り込み */
+#dataPage .mb-manager-meta-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px;}
+#dataPage .mb-manager-meta-filters label {display:block;min-width:0;font-size:12px;font-weight:800;line-height:1.5;}
+#dataPage .mb-manager-meta-filters select {display:block;box-sizing:border-box;width:100%;max-width:100%;margin-top:5px;}
+#dataPage .mb-manager-filter-count {margin-top:8px;font-size:12px;font-weight:700;opacity:.85;}
+#dataPage .mb-manager-empty {margin-top:10px;font-size:13px;line-height:1.6;}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -6811,8 +6818,16 @@ function render(){
  var box=$("list"),arr=(db[manager]||[]).slice(),title=manager==="characters"?"キャラ":manager==="weapons"?"武器":manager==="talismans"?"タリスマン":"パッシブ";
  arr.sort(function(a,b){return String(a.name).localeCompare(String(b.name),"ja")});
  var weaponTypeFilterHtml=manager==="weapons"?'<div class="sort-bar"><select id="managerWeaponType"><option value="">全武器種</option><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓">弓</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option><option value="__unset">未設定</option></select></div>':'';
- if(manager==="characters"||manager==="passives")weaponTypeFilterHtml+='<div class="sort-bar"><select id="managerMetaFilter"><option value="">すべて表示</option><option value="unready">未登録のみ</option><option value="ready">登録済みのみ</option></select></div>';
- box.innerHTML='<div class="card"><div style="font-weight:900">登録データ：'+title+'（'+arr.length+'件）</div>'+weaponTypeFilterHtml+'<div class="sort-bar"><select id="dataSort"><option value="name_asc">名前：昇順</option><option value="name_desc">名前：降順</option><option value="hp_desc">HP：降順</option><option value="sp_desc">SP：降順</option><option value="atk_desc">攻撃力：降順</option><option value="def_desc">防御力：降順</option><option value="spd_desc">素早さ：降順</option><option value="crit_desc">クリティカル：降順</option><option value="id_asc">登録順</option></select></div></div>';
+ if(manager==="characters"||manager==="passives"){
+   weaponTypeFilterHtml+='<div class="mb-manager-meta-filters" role="group" aria-label="属性・種族の絞り込み">'
+     +'<label for="managerElementFilter">属性で絞り込み<select id="managerElementFilter"><option value="">全属性</option>'
+     +ELEMENT_OPTIONS.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('')+'</select></label>'
+     +'<label for="managerRaceFilter">種族で絞り込み<select id="managerRaceFilter"><option value="">全種族</option>'
+     +RACE_OPTIONS.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('')+'</select></label>'
+     +'</div>';
+   weaponTypeFilterHtml+='<div class="sort-bar"><select id="managerMetaFilter"><option value="">すべて表示</option><option value="unready">未登録のみ</option><option value="ready">登録済みのみ</option></select></div>';
+ }
+ box.innerHTML='<div class="card"><div style="font-weight:900">登録データ：'+title+'（'+arr.length+'件）</div>'+weaponTypeFilterHtml+'<div class="sort-bar"><select id="dataSort"><option value="name_asc">名前：昇順</option><option value="name_desc">名前：降順</option><option value="hp_desc">HP：降順</option><option value="sp_desc">SP：降順</option><option value="atk_desc">攻撃力：降順</option><option value="def_desc">防御力：降順</option><option value="spd_desc">素早さ：降順</option><option value="crit_desc">クリティカル：降順</option><option value="id_asc">登録順</option></select></div>'+(manager==="characters"||manager==="passives"?'<div id="managerFilterCount" class="mb-manager-filter-count" role="status" aria-live="polite"></div>':'')+'</div>';
  var sort=$("dataSort");sort.onchange=function(){
    var v=this.value;
    if(v==="name_desc")arr.sort(function(a,b){return String(b.name).localeCompare(String(a.name),"ja")});
@@ -6829,11 +6844,33 @@ function render(){
  var managerWeaponType=$("managerWeaponType");
  if(managerWeaponType)managerWeaponType.onchange=draw;
  var readyFilter=$("managerMetaFilter");if(readyFilter)readyFilter.onchange=draw;
+ var elementFilter=$("managerElementFilter"),raceFilter=$("managerRaceFilter");
+ if(elementFilter)elementFilter.onchange=draw;
+ if(raceFilter)raceFilter.onchange=draw;
  function draw(){
    Array.from(box.querySelectorAll(".item")).forEach(function(e){e.remove()});
+   var previousEmpty=box.querySelector(".mb-manager-empty");if(previousEmpty)previousEmpty.remove();
    var shown=arr;
    if(manager==="weapons"&&managerWeaponType&&managerWeaponType.value){var f=managerWeaponType.value;shown=arr.filter(function(x){return f==="__unset"?!(x.weapon_type||""):(x.weapon_type||"")===f;});}
    if(readyFilter&&readyFilter.value){shown=shown.filter(function(x){var ready=manager==="characters"?isCharacterMetaReady(x)&&Array.isArray(x.allowed_weapon_types)&&x.allowed_weapon_types.length>0:isPassiveMetaReady(x);return readyFilter.value==="ready"?ready:!ready;});}
+   // 詳細設定の属性・種族で完全一致。両方選択時はAND条件。
+   // パッシブは「対象を限定」に登録された属性・種族のみを検索対象とする。
+   if(elementFilter||raceFilter){
+     var element=elementFilter?elementFilter.value:"",race=raceFilter?raceFilter.value:"";
+     if(element||race)shown=shown.filter(function(x){
+       if(manager==="characters")return (!element||x.element===element)&&(!race||x.race===race);
+       if(manager==="passives")return x.target_mode==="limited"
+         &&(!element||(Array.isArray(x.target_elements)&&x.target_elements.includes(element)))
+         &&(!race||(Array.isArray(x.target_races)&&x.target_races.includes(race)));
+       return true;
+     });
+     var count=$("managerFilterCount");if(count)count.textContent="表示 "+shown.length+"件 / 全"+arr.length+"件";
+     if(shown.length===0){
+       var empty=document.createElement("div");empty.className="card mb-manager-empty";
+       empty.textContent="一致するデータがありません。属性・種族・登録状態の条件を変更してください。";
+       box.appendChild(empty);
+     }
+   }
    shown.forEach(function(x){
     var el=document.createElement("div");el.className="item";
     var stats='<div class="stats">';
@@ -7423,7 +7460,7 @@ async function mbLoadThreads(){
  if(mbForumBusy)return;
  mbForumBusy=true;mbStatus('スレッド一覧を取得中…');
  try{
-  var r=await supabaseClient.from('mb_forum_threads').select('id,title,display_name,content,preset_name,preset_data,is_hidden,is_locked,created_at,user_id').order('created_at',{ascending:false}).limit(100);
+  var r=await supabaseClient.from('mb_forum_threads').select('id,title,display_name,content,preset_name,preset_data,is_hidden,is_locked,created_at,user_id').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
   if(r.error)throw r.error;
   mbForumThreads=r.data||[];mbForumLoaded=true;
   $('mbThreadList').innerHTML=mbForumThreads.length?mbForumThreads.map(function(t){
@@ -7451,7 +7488,7 @@ async function mbOpenThread(id){
  try{
   var [a,b]=await Promise.all([
    supabaseClient.from('mb_forum_threads').select('*').eq('id',id).single(),
-   supabaseClient.from('mb_forum_replies').select('*').eq('thread_id',id).order('created_at',{ascending:true}).limit(200)
+   supabaseClient.from('mb_forum_replies').select('*').eq('thread_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(200)
   ]);
   if(a.error)throw a.error;if(b.error)throw b.error;
   var t=a.data;mbForumThreadDetail=t;
