@@ -4645,7 +4645,6 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
     <div class="v3-preset-actions">
       <button type="button" id="v3PresetCompareToggle" class="v2-button v2-button-yellow">比較を開く</button>
       <button type="button" id="v3PresetLoad" class="v2-button v2-button-mint">編成を呼び出す</button>
-      <button type="button" id="v4PresetShareThread" class="v2-button v2-button-yellow">選択したプリセットをスレッドに添付</button>
       <button type="button" id="v3PresetOverwrite" class="v2-button v2-button-white">現在の編成で上書き</button>
       <button type="button" id="v3PresetRename" class="v2-button v2-button-white">名前を変更</button>
       <button type="button" id="v3PresetDelete" class="v2-button v2-button-outline">削除</button>
@@ -4753,15 +4752,6 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
   </div>
 </div>
 
-<style id="v4ForumPresetShareStyles">
-#threadsPage .mb-preset-card{margin-top:10px;padding:10px;border:1px solid var(--border,#598897);border-radius:10px;background:rgba(40,96,126,.14)}
-#threadsPage .mb-preset-names{margin-top:7px;line-height:1.65;font-size:12px;overflow-wrap:anywhere;color:inherit}
-#threadsPage .mb-preset-details{margin-top:9px;font-size:12px;color:inherit}
-#threadsPage .mb-preset-details summary{cursor:pointer;font-weight:900;padding:6px 0}
-#threadsPage .mb-preset-member{padding:8px;margin-top:6px;border:1px solid var(--border,#598897);border-radius:8px;background:rgba(30,82,121,.10);overflow-wrap:anywhere}
-#threadsPage .mb-preset-member b{display:block;font-size:13px;color:inherit}
-#threadsPage .mb-preset-member small{display:block;font-size:11px;line-height:1.6;color:inherit;opacity:.92;margin-top:3px}
-</style>
 <section id="threadsPage" class="page mb-forum" style="display:none" aria-labelledby="mbForumTitle">
   <div class="mb-heading"><div><h2 id="mbForumTitle">みんなのスレッド</h2><p>Version3・Version4 共通掲示板 ／ 最大100スレッド</p></div><button type="button" id="mbReload" class="mb-action">更新</button></div>
   <div id="mbForumStatus" class="mb-status" role="status" aria-live="polite">スレッドを読み込んでいます…</div>
@@ -4772,8 +4762,7 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
         <label>表示名（公開）<input id="mbAuthorName" type="text" maxlength="18" placeholder="例：冒険者" autocomplete="nickname" required></label>
         <label>タイトル（4～80文字）<input id="mbTitle" type="text" minlength="4" maxlength="80" required placeholder="相談したい内容"></label>
         <label>本文（1000文字まで）<textarea id="mbBody" maxlength="1000" rows="5" required placeholder="相談・考察・編成について"></textarea></label>
-        <label>保存済みパーティープリセット（任意）<select id="mbThreadPreset"><option value="">添付なし</option></select></label>
-        <div class="mb-tip">Version4で保存した5体の編成を添付できます。本文と一緒に公開されます。</div>
+        <label>プリセット添付（任意）<select id="mbThreadPreset"><option value="">添付なし</option></select></label>
         <button type="submit" class="mb-action mb-send">投稿する</button>
         <div class="mb-tip">外部リンク禁止。新規作成は10分に1件・24時間に3件まで。</div>
       </form>
@@ -4787,7 +4776,7 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
     <form id="mbReplyForm" class="mb-form mb-reply-form">
       <label>表示名（公開）<input id="mbReplyAuthorName" type="text" maxlength="18" placeholder="例：冒険者" autocomplete="nickname" required></label>
       <label>本文（1000文字まで）<textarea id="mbReplyBody" maxlength="1000" rows="4" required placeholder="返信内容を入力"></textarea></label>
-      <label>保存済みパーティープリセット（任意）<select id="mbReplyPreset"><option value="">添付なし</option></select></label>
+      <label>プリセット添付（任意）<select id="mbReplyPreset"><option value="">添付なし</option></select></label>
       <button type="submit" id="mbReplySubmit" class="mb-action mb-send">返信を投稿する</button>
       <div class="mb-tip">返信は30秒に1回・24時間に40件まで。</div>
     </form>
@@ -6473,9 +6462,7 @@ function v3PresetRefresh(){
  v3PresetSelectedId=v3Presets.some(function(p){return p.id===old;})?old:'';
  select.value=v3PresetSelectedId;
  $('v3PresetCompareToggle').disabled=!v3Presets.length;
- ['v3PresetLoad','v3PresetOverwrite','v3PresetRename','v3PresetDelete','v4PresetShareThread'].forEach(function(id){$(id).disabled=!v3PresetSelectedId;});
- // 保存・上書き・名前変更・削除後、スレッドの添付選択肢も即時同期する。
- mbFillPresets();
+ ['v3PresetLoad','v3PresetOverwrite','v3PresetRename','v3PresetDelete'].forEach(function(id){$(id).disabled=!v3PresetSelectedId;});
  v3PresetRenderComparison();
 }
 function v3PresetSaveNew(){
@@ -6667,7 +6654,6 @@ function v3PresetBind(){
  $('v3PresetSave').addEventListener('click',v3PresetSaveNew);
  $('v3PresetSelect').addEventListener('change',function(){v3PresetSelectedId=this.value;v3PresetRefresh();});
  $('v3PresetLoad').addEventListener('click',v3PresetLoadSelected);
- $('v4PresetShareThread').addEventListener('click',v4PresetShareToThread);
  $('v3PresetOverwrite').addEventListener('click',v3PresetOverwrite);
  $('v3PresetRename').addEventListener('click',v3PresetRename);
  $('v3PresetDelete').addEventListener('click',v3PresetDelete);
@@ -7469,88 +7455,25 @@ function mbUpdateAuthUI(){
  $('mbReportPanel').hidden=!isMainAdmin();
  var fold=$('mbNewThreadFold');if(fold){fold.hidden=false;fold.style.display='';}
 }
-function mbValidPreset(p){
- return !!(p&&typeof p.id==='string'&&typeof p.name==='string'&&p.state&&Array.isArray(p.state.slots)&&p.state.slots.length===5&&Array.isArray(p.results)&&p.results.length===5);
-}
 function mbFillPresets(){
  ['mbThreadPreset','mbReplyPreset'].forEach(function(id){
-  var sel=$(id);if(!sel)return;
-  var prev=sel.value;
-  sel.replaceChildren();
-  var blank=document.createElement('option');blank.value='';blank.textContent='添付なし';sel.appendChild(blank);
-  v3Presets.forEach(function(p){
-   if(!mbValidPreset(p))return;
-   var opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name;
-   sel.appendChild(opt);
-  });
-  if(Array.from(sel.options).some(function(o){return o.value===prev}))sel.value=prev;
+  var sel=$(id);if(!sel)return;var prev=sel.value;sel.innerHTML='<option value="">添付なし</option>';
+  v3Presets.forEach(function(p){if(!p.state||!Array.isArray(p.results))return;
+   var op=document.createElement('option');op.value=p.id;op.textContent=p.name;sel.appendChild(op);
+  });if(Array.from(sel.options).some(function(o){return o.value===prev}))sel.value=prev;
  });
-}
-function mbForumPresetPayload(p){
- if(!mbValidPreset(p))throw Error('このプリセットは添付できない形式です。プリセットを保存し直してください。');
- // 計算結果は最終予測の6値だけを共有する。既存の5枠データ構造は維持する。
- var results=p.results.map(function(r){
-  if(!r||typeof r!=='object')return null;
-  var minimal={};
-  v2Stats.forEach(function(k){var n=Number(r[k]);minimal[k]=Number.isFinite(n)?n:0;});
-  return minimal;
- });
- var names=Array.from({length:5},function(_,i){
-  var n=Array.isArray(p.names)?p.names[i]:null;
-  return {character:String(n&&n.character||'未選択').slice(0,100),weapon:String(n&&n.weapon||'未選択').slice(0,100),talisman:String(n&&n.talisman||'未選択').slice(0,100)};
- });
- var data={state:v3PresetCopy(p.state),results:results,names:names};
- // サーバーのJSONB制限は24,576バイト。日本語も正しく数え、安全域を確保する。
- var json=JSON.stringify(data);
- var bytes=typeof TextEncoder!=='undefined'?new TextEncoder().encode(json).length:unescape(encodeURIComponent(json)).length;
- if(bytes>22528)throw Error('プリセットのデータ容量が上限を超えました。内容を整理してから再保存してください。');
- return {preset_name:p.name.slice(0,40),preset_data:data};
 }
 function mbPresetFromSelect(selectId){
- var sel=$(selectId),id=sel&&sel.value;
- if(!id)return {preset_name:null,preset_data:null};
+ var id=$(selectId).value;if(!id)return {preset_name:null,preset_data:null};
  var p=v3Presets.find(function(x){return x.id===id;});
- if(!p)throw Error('選択したプリセットが見つかりません。スレッドを開き直して選択してください。');
- return mbForumPresetPayload(p);
-}
-function v4PresetShareToThread(){
- var p=v3PresetGetSelected();
- if(!p){alert('添付するパーティープリセットを選択してください。');return;}
- try{mbForumPresetPayload(p);}catch(e){alert(e.message||'添付できません。');return;}
- page('threads');
- mbFillPresets();
- var sel=$('mbThreadPreset');
- if(!sel||!Array.from(sel.options).some(function(o){return o.value===p.id;})){
-  alert('スレッドのプリセット一覧を更新できませんでした。');return;
- }
- sel.value=p.id;
- var fold=$('mbNewThreadFold');if(fold){fold.open=true;fold.hidden=false;fold.style.display='';}
- mbStatus('「'+p.name+'」を添付に選択しました。表示名・タイトル・本文を入力し、投稿してください。');
- if(fold)fold.scrollIntoView({behavior:'smooth',block:'start'});
+ if(!p||!p.state||!Array.isArray(p.state.slots)||p.state.slots.length!==5||!Array.isArray(p.results)||p.results.length!==5)throw Error('このプリセットの形式は公開できません。');
+ var data={state:v3PresetCopy(p.state),results:v3PresetCopy(p.results),names:v3PresetCopy(p.names||[])};
+ if(JSON.stringify(data).length>18000)throw Error('プリセットの容量が大きすぎます。');
+ return {preset_name:p.name.slice(0,40),preset_data:data};
 }
 function mbPresetCard(record,where){
  if(!record.preset_data||!record.preset_name)return '';
- var data=record.preset_data;
- if(!data||!data.state||!Array.isArray(data.state.slots)||data.state.slots.length!==5)return '';
- var names=Array.isArray(data.names)?data.names:[];
- var results=Array.isArray(data.results)?data.results:[];
- var chars=data.state.slots.map(function(slot,i){
-  var n=names[i]||{};
-  var charName=String(n.character||'');
-  if(!charName||charName==='未選択')charName=slot&&slot.character?'キャラクターID '+String(slot.character):'未選択';
-  return esc(charName);
- });
- var cards=data.state.slots.map(function(slot,i){
-  var n=names[i]||{},r=results[i],character=chars[i];
-  var equipment='武器：'+esc(n.weapon||'未選択')+' / タリスマン：'+esc(n.talisman||'未選択');
-  var stats=r&&typeof r==='object'?v2Stats.map(function(k){
-   var v=Number(r[k]);return esc(v2Labels[k])+': '+(Number.isFinite(v)?v.toLocaleString('ja-JP'):'—');
-  }).join(' / '):'未選択';
-  return '<div class="mb-preset-member"><b>'+(i+1)+'. '+character+'</b><small>'+equipment+'</small><small>'+stats+'</small></div>';
- }).join('');
- return '<div class="mb-preset-card"><span class="mb-preset-badge">編成プリセット：'+esc(record.preset_name)+'</span>'+ 
-  '<div class="mb-preset-names">'+chars.map(function(n,i){return (i+1)+'. '+n;}).join('　')+'</div>'+ 
-  '<details class="mb-preset-details"><summary>5体の装備・予測ステータスを表示</summary>'+cards+'</details>'+ 
+ return '<div><span class="mb-preset-badge">編成プリセット：'+esc(record.preset_name)+'</span>'+
   '<div class="mb-commands"><button type="button" class="mb-action" data-mb-import="'+where+':'+Number(record.id)+'">この端末に保存</button></div></div>';
 }
 function mbImportRecord(record){
