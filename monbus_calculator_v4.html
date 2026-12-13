@@ -7511,12 +7511,31 @@ function mbUpdateAuthUI(){
  $('mbReportPanel').hidden=!isMainAdmin();
  var fold=$('mbNewThreadFold');if(fold){fold.hidden=false;fold.style.display='';}
 }
+/* Version4 forum: always resolve attachments from the Version3 canonical preset store.
+   v3Presets is an in-memory UI cache and can be stale on navigation or between tabs.
+   v3PresetRead() reads V3_PRESET_KEY (monbus_v3_party_presets_v1) and
+   preserves the established one-time migration of earlier Version4 records. */
+function mbForumReadV3Presets(){
+ try{
+  return v3PresetRead().filter(function(p){
+   return p&&typeof p.id==='string'&&typeof p.name==='string'&&p.state&&
+    Array.isArray(p.state.slots)&&p.state.slots.length===5&&
+    Array.isArray(p.results)&&p.results.length===5;
+  });
+ }catch(e){console.warn('スレッド用Version3プリセット読み込み失敗',e);return [];}
+}
 function mbFillPresets(){
+ // Both new topics and replies read the same Version3 storage key, not the old V4 key.
+ var presets=mbForumReadV3Presets();
  ['mbThreadPreset','mbReplyPreset'].forEach(function(id){
-  var sel=$(id);if(!sel)return;var prev=sel.value;sel.innerHTML='<option value="">添付なし</option>';
-  v3Presets.forEach(function(p){if(!p.state||!Array.isArray(p.results))return;
+  var sel=$(id);if(!sel)return;
+  var prev=sel.value;
+  sel.replaceChildren();
+  var none=document.createElement('option');none.value='';none.textContent=presets.length?'添付なし':'添付なし（保存済みプリセットなし）';sel.appendChild(none);
+  presets.forEach(function(p){
    var op=document.createElement('option');op.value=p.id;op.textContent=p.name;sel.appendChild(op);
-  });if(Array.from(sel.options).some(function(o){return o.value===prev}))sel.value=prev;
+  });
+  if(presets.some(function(p){return p.id===prev;}))sel.value=prev;
  });
 }
 /* スレッド添付は「投稿ボタンを押した時点」の完全なコピーをJSONBへ保存。
@@ -7524,7 +7543,7 @@ function mbFillPresets(){
 function mbPresetFromSelect(selectId){
  var selected=$(selectId),id=selected&&selected.value;
  if(!id)return {preset_name:null,preset_data:null};
- var original=v3Presets.find(function(x){return x.id===id;});
+ var original=mbForumReadV3Presets().find(function(x){return x.id===id;});
  if(!original||!original.state||!Array.isArray(original.state.slots)||original.state.slots.length!==5||!Array.isArray(original.results)||original.results.length!==5)throw Error('このプリセットの形式は公開できません。');
  // 名前・装備・パッシブ・最終予測値は保存されたプリセットの状態を複製する。
  // 現在の計算欄やあとから変更される個人プリセットへの参照は保存しない。
@@ -7700,6 +7719,7 @@ function mbControls(t,type){
 }
 function mbReplyHtml(r){return '<article class="mb-reply'+(r.is_hidden?' mb-hidden':'')+'"><div class="mb-meta">'+esc(r.display_name)+' ｜ '+mbFmtDate(r.created_at)+(r.is_hidden?' ｜ 非表示':'')+'</div><div class="mb-content">'+esc(r.content)+'</div>'+mbPresetCard(r,'reply')+mbControls(r,'reply')+'</article>';}
 async function mbOpenThread(id){
+ mbFillPresets();
  mbForumActiveId=Number(id);$('mbThreadDetail').hidden=false;$('mbThreadIndex').hidden=true;
  mbStatus('スレッドを取得中…');
  try{
@@ -7802,7 +7822,7 @@ function mbForumInit(){
    if(mbForumIsVisible())mbForumLiveSchedule(0);
   });
   window.addEventListener('focus',function(){
-   if(mbForumIsVisible())mbForumLiveSchedule(0);
+   if(mbForumIsVisible()){mbFillPresets();mbForumLiveSchedule(0);}
   });
 }
 
