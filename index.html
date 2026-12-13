@@ -45,9 +45,9 @@ body[data-page="data"] #resetCalc,body[data-page="data"] .awake-quick-buttons{di
 .stats{margin-top:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:4px 8px;color:#aab4cc;font-size:11px}
 .stats span{display:flex;justify-content:space-between;background:#151c2f;border-radius:6px;padding:5px 6px}.stats b{color:#fff}
 .notice{font-size:11px;line-height:1.6;color:#8f9bb5;margin-top:9px}
-.modal{display:none;position:fixed;z-index:100;inset:0;background:#000b;align-items:flex-end;justify-content:center}
-.modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow:auto;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
-.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modal{display:none;position:fixed;z-index:10000;inset:0;background:#000b;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}.modal-box{width:100%;max-width:560px;max-height:92svh;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:#151c2f;border-top:1px solid #303b59;border-radius:18px 18px 0 0;padding:18px;padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));scroll-padding-bottom:112px}
+.modal-title{font-size:17px;font-weight:900;margin-bottom:14px}.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;position:static;bottom:auto;z-index:auto}
 footer{text-align:center;color:#68728b;font-size:10px;padding:8px}
 .rune-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rune-grid>div{background:#1d2740;border:1px solid #303b59;border-radius:10px;padding:8px}.rune-grid span{display:block;font-size:12px;color:#aab4cc;margin-bottom:5px}.rune-grid input{width:100%}.hint{font-size:11px;color:#aab4cc;margin-top:7px;line-height:1.5}
 .stat-result-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -123,6 +123,26 @@ body.admin-mode #calcPage .hint, body.admin-mode #calcPage small, body.admin-mod
 .usage-stat-card b{display:block;font-size:28px;color:#fff;font-weight:900}
 .dashboard-status{font-size:11px;color:#9ca8c0;margin-top:8px;line-height:1.5}
 .history-list{display:grid;gap:8px}
+/* 履歴アップグレード：詳細付きの選択項目、権限付き追加表示、確認画面 */
+#historyCard .history-entry.history-select{display:block;width:100%;height:auto;min-width:0;margin:0;text-align:left;color:inherit;background:var(--surface-2,#1d2740);font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;border:1px solid var(--border,#303b59)}
+#historyCard .history-entry.history-select:focus-visible{outline:3px solid var(--accent,#4da3ff);outline-offset:2px}
+#historyCard .history-entry .history-member{margin-top:7px;padding:7px;border-radius:7px;border:1px solid var(--border,#303b59);background:rgba(0,0,0,.08);text-align:left}
+#historyCard .history-entry .history-member strong{display:block;font-size:12px;font-weight:900}
+#historyCard .history-entry .history-member small{display:block;margin-top:3px;font-size:11px;line-height:1.5;word-break:break-word;color:inherit;opacity:.92}
+#historyCard .history-tap-hint{margin-top:10px;text-align:right;font-size:11px;font-weight:900;color:var(--accent,#9ad6ff)}
+#historyCard .history-more-actions{display:flex;justify-content:flex-end;margin-top:10px}
+#historyCard .history-more-actions[hidden]{display:none!important}
+#historyCard .history-more-actions button{min-width:124px;width:auto;padding:0 14px}
+.history-restore-overlay[hidden]{display:none!important}
+.history-restore-overlay{position:fixed;z-index:20000;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.70)}
+.history-restore-dialog{width:100%;max-width:420px;max-height:85vh;overflow-y:auto;background:var(--surface,#182844);color:var(--text,#fff);border:1px solid var(--border,#3f5d88);border-radius:16px;padding:20px;box-shadow:0 18px 70px rgba(0,0,0,.45)}
+.history-restore-dialog .history-confirm-title{font-weight:900;font-size:17px;line-height:1.7;text-align:center}
+.history-restore-dialog .history-confirm-explain{font-size:12px;line-height:1.7;color:var(--muted,#ddd);margin:12px 0}
+.history-restore-dialog .history-confirm-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.history-restore-dialog .history-confirm-buttons button{min-height:46px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer}
+.history-restore-dialog .history-confirm-buttons button:first-child{background:var(--accent,#4da3ff);color:var(--accent-text,#15263a);border:0}
+.history-restore-dialog .history-confirm-buttons button:last-child{background:var(--input,#1d2740);color:var(--text,#fff);border:1px solid var(--border,#303b59)}
+
 .history-entry{background:#1d2740;border:1px solid #303b59;border-radius:12px;padding:11px}
 .history-entry-time{font-size:11px;color:#8f9bb5;margin-bottom:7px}
 .history-entry-row{display:grid;grid-template-columns:82px 1fr;gap:8px;padding:2px 0;font-size:12px;line-height:1.45}
@@ -1403,6 +1423,13 @@ body[data-theme="rpg"][data-color-theme="stratos_color"] textarea{
   border-color:#73c8ff!important;
 }
 
+
+/* データ管理：キャラクター／パッシブの属性・種族絞り込み */
+#dataPage .mb-manager-meta-filters {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 8px;}
+#dataPage .mb-manager-meta-filters label {display:block;min-width:0;font-size:12px;font-weight:800;line-height:1.5;}
+#dataPage .mb-manager-meta-filters select {display:block;box-sizing:border-box;width:100%;max-width:100%;margin-top:5px;}
+#dataPage .mb-manager-filter-count {margin-top:8px;font-size:12px;font-weight:700;opacity:.85;}
+#dataPage .mb-manager-empty {margin-top:10px;font-size:13px;line-height:1.6;}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1433,6 +1460,17 @@ body[data-page="threads"] #threadsPage{display:block!important}
 #threadsPage .mb-item-title{display:block;font-weight:900;font-size:15px;overflow-wrap:anywhere}
 #threadsPage .mb-item-meta{display:block;margin-top:6px;font-size:11px;color:#4c6b75;overflow-wrap:anywhere}
 #threadsPage .mb-preset-badge{display:inline-block;border-radius:6px;background:#fef0aa;color:#654b12;padding:2px 7px;margin-top:6px;font-size:11px;font-weight:900}
+#threadsPage .mb-snapshot-card{margin-top:10px;padding:10px;border:1px solid var(--border,#658997);border-radius:10px;overflow-wrap:anywhere}
+#threadsPage .mb-snapshot-note{font-size:11px;line-height:1.55;margin:6px 0;color:var(--muted,#d5e6ee)}
+#threadsPage .mb-snapshot-saved-at{font-size:11px;color:var(--muted,#d5e6ee);margin-top:4px}
+#threadsPage .mb-snapshot-summary{font-size:12px;font-weight:700;line-height:1.65;margin-top:8px;overflow-wrap:anywhere}
+#threadsPage .mb-snapshot-details{margin-top:7px}
+#threadsPage .mb-snapshot-details summary{cursor:pointer;font-size:12px;font-weight:900;padding:6px 0;line-height:1.5}
+#threadsPage .mb-snapshot-member{margin:6px 0;padding:8px;border:1px solid var(--border,#658997);border-radius:8px;font-size:12px}
+#threadsPage .mb-snapshot-member b,#threadsPage .mb-snapshot-member small{display:block;line-height:1.6}
+#threadsPage .mb-snapshot-member small{font-size:11px;color:var(--muted,#d5e6ee);margin-top:3px}
+#threadsPage .mb-snapshot-shared{font-size:12px;line-height:1.6;margin-top:5px}
+
 #threadsPage .mb-topic h3{font-size:18px;margin:0 0 5px;overflow-wrap:anywhere}
 #threadsPage .mb-content{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.7}
 #threadsPage .mb-meta{color:#b8d6dc;font-size:11px;overflow-wrap:anywhere}
@@ -2450,7 +2488,7 @@ body[data-theme="rpg"][data-color-theme="stratos_color"] :is(.modal-box,.v2-dial
 body[data-theme="rpg"][data-color-theme="stratos_white"] :is(.modal-box,.v2-dialog){
  background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(222,241,253,.72))!important;
 }
-body .modal{position:fixed!important;z-index:100!important}
+body .modal{position:fixed!important;z-index:10000!important}
 
 /* --- Stratos Color background refresh based on approved preview image --- */
 body[data-theme="rpg"][data-color-theme="stratos_color"]{position:relative;overflow-x:hidden}
@@ -2838,6 +2876,17 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
 }
 
 </style>
+<style id="dualPassive20261210">
+/* 登録画面にだけ適用。テーマ/計算結果の既存スタイルは変更しない。 */
+#dualPassiveGroup[hidden],#legacyPassiveFields[hidden],#legacyPassiveStatFields[hidden]{display:none!important}
+#dualPassiveGroup .dual-passive-card{border:1px solid var(--border,#688fa3);border-radius:13px;padding:12px;margin:12px 0;background:var(--surface-2,#24445a);}
+#dualPassiveGroup .dual-passive-heading{font-size:16px;font-weight:900;margin:0 0 9px;color:var(--text,#fff)}
+#dualPassiveGroup .dual-passive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}
+#dualPassiveGroup .dual-passive-stat-field{min-width:0;font-size:12px;font-weight:800}
+#dualPassiveGroup .dual-passive-stat-field span{display:block;margin-bottom:5px}
+#dualPassiveGroup .dual-passive-stat-field input{width:100%;min-width:0;height:43px;box-sizing:border-box;font-size:16px}
+#dualPassiveGroup .dual-passive-note{font-size:12px;line-height:1.55;opacity:.9;margin:7px 0 0}
+</style>
 </head>
 <body data-page="home" data-theme="rpg" class="hide-linked-images">
 <script>(function(){
@@ -3115,10 +3164,19 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
 </section>
 
 <section id="dataPage" class="page" style="display:none">
+
+<div class="history-restore-overlay" id="historyRestoreOverlay" hidden>
+  <div class="history-restore-dialog" role="dialog" aria-modal="true" aria-labelledby="historyRestoreQuestion" aria-describedby="historyRestoreExplanation">
+    <div id="historyRestoreQuestion" class="history-confirm-title">計算ツールに履歴を反映しますか？</div>
+    <div id="historyRestoreExplanation" class="history-confirm-explain">現在の5体編成と共通設定を、選択した履歴で置き換えます。保存していない変更は失われます。</div>
+    <div class="history-confirm-buttons"><button type="button" id="historyRestoreYes">はい</button><button type="button" id="historyRestoreNo">いいえ</button></div>
+  </div>
+</div>
 <div class="card" id="historyCard" style="margin-bottom:12px">
-  <div class="dashboard-title">最近の計算履歴（5件）</div>
+  <div class="dashboard-title" id="calculationHistoryTitle">最近の計算履歴（5件）</div>
   <div id="calculationHistoryList" class="history-list"><div class="history-empty">履歴を読み込み中…</div></div>
-  <div id="calculationHistoryStatus" class="dashboard-status">全端末共通の最新5件を表示します。</div>
+  <div class="history-more-actions" id="calculationHistoryMoreActions" hidden><button type="button" class="btn secondary small" id="calculationHistoryMore">さらに表示（最大20件）</button></div>
+  <div id="calculationHistoryStatus" class="dashboard-status">履歴を選択し、確認後に計算ツールへ反映できます。</div>
 </div>
 
 <div>
@@ -3240,6 +3298,8 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
   </div>
 </div>
 <div id="passiveMetaGroup" class="meta-editor-box">
+  <div class="group"><label for="passiveEffectType">登録方式</label><select id="passiveEffectType"><option value="legacy">従来の単一パッシブ</option><option value="dual">種族・属性を別々に設定（新方式）</option></select></div>
+  <div id="legacyPassiveFields">
   <div class="group"><label for="dataTargetMode">パッシブ効果対象</label><select id="dataTargetMode">
    <option value="unconfigured">未設定（登録待ち）</option>
    <option value="all">全キャラクター対象</option>
@@ -3249,17 +3309,45 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
    <div class="group"><label>対象属性（複数選択可能）</label><div id="targetElementChoices" class="meta-choice-grid"></div></div>
    <div class="group"><label>対象種族（複数選択可能）</label><div id="targetRaceChoices" class="meta-choice-grid"></div></div>
    <div class="helper-text">属性か種族のどちらかが一致すれば効果は1回だけ適用。どちらも未選択にはできません。</div>
+  </div><!-- passiveTargetFields -->
+  </div><!-- legacyPassiveFields -->
+  <div id="dualPassiveGroup" hidden>
+    <p class="dual-passive-note">対象の種族と属性を独立して判定します。一致した側の数値だけが適用され、両方一致した場合は同じステータスを合算します。数値は上昇率（%）で入力してください。</p>
+    <section class="dual-passive-card" aria-label="種族パッシブ">
+      <div class="dual-passive-heading">種族パッシブ</div>
+      <div class="group"><label>対象種族（複数選択可）</label><div id="targetRaceChoicesDual" class="meta-choice-grid"></div></div>
+      <div class="dual-passive-grid"><label class="dual-passive-stat-field"><span>HP（%）</span><input id="dualRaceHp" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>SP（%）</span><input id="dualRaceSp" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>攻撃力（%）</span><input id="dualRaceAtk" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>防御力（%）</span><input id="dualRaceDef" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>素早さ（%）</span><input id="dualRaceSpd" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>クリティカル（%）</span><input id="dualRaceCrit" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label></div>
+      <p class="dual-passive-note">対象種族に一致したキャラクターだけに適用</p>
+    </section>
+    <section class="dual-passive-card" aria-label="属性パッシブ">
+      <div class="dual-passive-heading">属性パッシブ</div>
+      <div class="group"><label>対象属性（複数選択可）</label><div id="targetElementChoicesDual" class="meta-choice-grid"></div></div>
+      <div class="dual-passive-grid"><label class="dual-passive-stat-field"><span>HP（%）</span><input id="dualElementHp" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>SP（%）</span><input id="dualElementSp" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>攻撃力（%）</span><input id="dualElementAtk" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>防御力（%）</span><input id="dualElementDef" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>素早さ（%）</span><input id="dualElementSpd" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label>
+<label class="dual-passive-stat-field"><span>クリティカル（%）</span><input id="dualElementCrit" type="number" step="0.1" min="0" inputmode="decimal" placeholder="未入力は0" value=""></label></div>
+      <p class="dual-passive-note">対象属性に一致したキャラクターだけに適用</p>
+    </section>
   </div>
 </div>
 <div class="group" id="weaponTypeModalGroup" style="display:none"><label>武器種</label><select id="dataWeaponType">
 <option value="">未設定</option><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓">弓</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option>
 </select></div>
-<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value="0"></div>
-<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value="0"></div>
+<div id="legacyPassiveStatFields">
+<div class="group"><label>HP</label><input id="statHp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>SP</label><input id="statSp" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>攻撃力</label><input id="statAtk" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>防御力</label><input id="statDef" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>素早さ</label><input id="statSpd" type="number" min="0" step="1" inputmode="decimal" value=""></div>
+<div class="group"><label>クリティカル</label><input id="statCrit" type="number" min="0" step="0.1" inputmode="decimal" value=""></div>
+</div><!-- legacyPassiveStatFields -->
 <div class="modal-actions">
 <button id="cancelModal" class="btn secondary" type="button">キャンセル</button>
 <button id="saveItem" class="btn" type="button">保存</button>
@@ -3281,6 +3369,7 @@ var RACE_OPTIONS=["神族","魔神","魔族","魔獣","飛天","聖人","聖獣"
 var WEAPON_TYPE_OPTIONS=["剣","槍","鈍器","杖","弓","爪","牙","羽"];
 var weaponRestrictionSchemaReady=false;
 var passiveSchemaReady=false;
+var dualPassiveSchemaReady=false;
 var v3PassiveLinkSchemaReady=false;
 var passiveRulesGlobalEnabled=false;
 var passivePreviewEnabled=false;
@@ -3288,6 +3377,27 @@ var passiveRuleSettingsLoaded=false;
 var passiveRuleSaving=false;
 function cleanChoice(value,options){return options.indexOf(value)>=0?value:""}
 function cleanTargets(value,options){return Array.isArray(value)?Array.from(new Set(value.filter(function(x){return options.indexOf(x)>=0}))):[]}
+function normalizeDualPassiveStats(value){
+ if(value===null||value===undefined||typeof value!=="object"||Array.isArray(value))return null;
+ var result={};STAT_KEYS.forEach(function(k){result[k]=Number(value[k])||0;});return result;
+}
+function isDualPassive(p){return !!p&&p.race_passive_stats!==null&&p.race_passive_stats!==undefined&&p.element_passive_stats!==null&&p.element_passive_stats!==undefined;}
+function dualPassiveParts(p,c){
+ return {race:!!(isDualPassive(p)&&c&&c.race&&(p.target_races||[]).includes(c.race)),element:!!(isDualPassive(p)&&c&&c.element&&(p.target_elements||[]).includes(c.element))};
+}
+function passiveStatsForCharacter(p,c){
+ var result={hp:0,sp:0,atk:0,def:0,spd:0,crit:0};
+ if(!p)return result;
+ if(isDualPassive(p)){
+  var parts=dualPassiveParts(p,c);
+  STAT_KEYS.forEach(function(k){if(parts.race)result[k]+=Number(p.race_passive_stats[k])||0;if(parts.element)result[k]+=Number(p.element_passive_stats[k])||0;});
+ }else if(passiveRuleMatches(p,c))STAT_KEYS.forEach(function(k){result[k]=Number(p.stats[k])||0;});
+ return result;
+}
+function passiveCombinedStats(p){
+ if(!isDualPassive(p))return p.stats;
+ var result={};STAT_KEYS.forEach(function(k){result[k]=(Number(p.race_passive_stats[k])||0)+(Number(p.element_passive_stats[k])||0);});return result;
+}
 function item(id,name,stats,weaponType,imageUrl,meta){
  meta=meta||{};
  return {id:id,name:name,weapon_type:weaponType||"",image_url:imageUrl||"",
@@ -3297,6 +3407,8 @@ function item(id,name,stats,weaponType,imageUrl,meta){
   target_mode:["unconfigured","all","limited"].indexOf(meta.target_mode)>=0?meta.target_mode:"unconfigured",
   target_elements:cleanTargets(meta.target_elements,ELEMENT_OPTIONS),
   target_races:cleanTargets(meta.target_races,RACE_OPTIONS),
+  race_passive_stats:normalizeDualPassiveStats(meta.race_passive_stats),
+  element_passive_stats:normalizeDualPassiveStats(meta.element_passive_stats),
   stats:Object.assign({hp:0,sp:0,atk:0,def:0,spd:0,crit:0},stats||{})};
 }
 var db={
@@ -3414,6 +3526,10 @@ async function versionVerifyDestination(desired){
  return url.href;
 }
 async function versionAutoNavigate(desired){
+ // GitHub Pages のトップURL（/monbus-calculator/）は恒久URLとして維持する。
+ // index.html 本体は最新版Version3を表示し、全端末Version設定による自動転送だけ抑止。
+ // 管理者・共同管理者による明示的なVersion切替は handleVersionSwitch で従来どおり可能。
+ if(/(?:\/|\/index\.html)$/i.test(window.location.pathname))return;
  if(!desired||desired===VERSION_CURRENT||versionNavigating||versionSavePending||versionProbePending)return;
  if(versionIsStandalonePreview())return;
  if(versionRouteLastFailure===desired&&Date.now()-versionRouteLastFailureAt<60000)return;
@@ -3679,10 +3795,11 @@ async function fetchCloud(){
   var characterReq=supabaseClient.from("characters").select("id,name,hp,sp,atk,def,spd,crit,image_url,element,race,allowed_weapon_types,linked_passive_id").order("id");
   var weaponReq=supabaseClient.from("weapons").select("id,name,hp,sp,atk,def,spd,crit,weapon_type,image_url").order("id");
   var talismanReq=supabaseClient.from("talismans").select("id,name,hp,sp,atk,def,spd,crit,image_url").order("id");
-  var passiveReq=supabaseClient.from("passives").select("id,name,hp,sp,atk,def,spd,crit,image_url,target_mode,target_elements,target_races").order("id");
+  var passiveReq=supabaseClient.from("passives").select("id,name,hp,sp,atk,def,spd,crit,image_url,target_mode,target_elements,target_races,race_passive_stats,element_passive_stats").order("id");
   var results=await Promise.all([characterReq,weaponReq,talismanReq,passiveReq]);
   var weaponTypeMissing=false;
   passiveSchemaReady=!results[0].error&&!results[3].error;
+  dualPassiveSchemaReady=!results[3].error;
   weaponRestrictionSchemaReady=true;
   v3PassiveLinkSchemaReady=!results[0].error;
   // 紐付け列のみ未作成の場合も従来の属性・種族・装備制限を維持して読み込む。
@@ -3697,8 +3814,13 @@ async function fetchCloud(){
    passiveSchemaReady=false;weaponRestrictionSchemaReady=false;v3PassiveLinkSchemaReady=false;
   }
   if(results[3].error){
-   results[3]=await supabaseClient.from("passives").select("id,name,hp,sp,atk,def,spd,crit,image_url").order("id");
-   passiveSchemaReady=false;
+   dualPassiveSchemaReady=false;
+   results[3]=await supabaseClient.from("passives").select("id,name,hp,sp,atk,def,spd,crit,image_url,target_mode,target_elements,target_races").order("id");
+   if(!results[3].error){passiveSchemaReady=!results[0].error;}
+   else{
+    results[3]=await supabaseClient.from("passives").select("id,name,hp,sp,atk,def,spd,crit,image_url").order("id");
+    passiveSchemaReady=false;
+   }
   }
   if(results[1].error && (results[1].error.code==="42703" || String(results[1].error.message||"").includes("weapon_type"))){
     results[1]=await supabaseClient.from("weapons").select("id,name,hp,sp,atk,def,spd,crit,image_url").order("id");
@@ -3807,19 +3929,21 @@ function selectedDbName(type,selectId){
  return found&&found.name?found.name:"";
 }
 function currentCalculationSnapshot(){
- var passiveNames=[1,2,3,4,5].map(function(n){return selectedDbName("passives","passive"+n)}).filter(Boolean);
- var mode=$ ("guildBattleMode") ? $("guildBattleMode").value : "normal";
- var labels={normal:"ギルドバトル以外",guild:"ギルドバトル中",attack:"ギルドバトル中(攻撃時)",oipoka:"ギルドバトル中(おいポカ時)"};
+ var st=v2State&&v2State.slots?v2State:v2NewParty();
+ var active=st.slots[st.active]||st.slots[0]||v2NewSlot();
+ var sh=st.shared||{};
+ function name(type,id){var x=id?v2Find(type,id):null;return x?x.name:'';}
+ var labels={normal:'ギルドバトル以外',guild:'ギルドバトル中',attack:'ギルドバトル中(攻撃時)',oipoka:'ギルドバトル中(おいポカ時)'};
  return {
-  character_name:selectedDbName("characters","character"),
-  weapon_name:selectedDbName("weapons","weapon"),
-  talisman_name:selectedDbName("talismans","talisman"),
-  passive_names:passiveNames,
-  guild_mode:labels[mode]||"ギルドバトル以外",
-  oipoka_passive_name:mode==="oipoka"?selectedDbName("passives","oipokaPassive"):"",
-  buff_atk:Number($("buffAtk")&&$("buffAtk").value)||0,
-  buff_def:Number($("buffDef")&&$("buffDef").value)||0,
-  buff_spd:Number($("buffSpd")&&$("buffSpd").value)||0
+  character_name:name('characters',active.character),
+  weapon_name:name('weapons',active.weapon),
+  talisman_name:name('talismans',active.talisman),
+  passive_names:(sh.passives||[]).map(function(id){return name('passives',id);}).filter(Boolean),
+  guild_mode:labels[sh.guild]||labels.normal,
+  oipoka_passive_name:sh.guild==='oipoka'?name('passives',sh.oipoka):'',
+  buff_atk:Number(sh.buff&&sh.buff.atk)||0,
+  buff_def:Number(sh.buff&&sh.buff.def)||0,
+  buff_spd:Number(sh.buff&&sh.buff.spd)||0
  };
 }
 async function recordPageView(){
@@ -3839,9 +3963,15 @@ async function recordCalculatorUse(){
  }catch(e){console.warn("利用回数カウント未設定",e)}
 }
 async function saveCalculationHistory(){
- var s=currentCalculationSnapshot();
+ if(!v2Ready)return;
+ var s=currentCalculationSnapshot(),state;
  try{
-  var r=await supabaseClient.rpc("save_monbus_calculation_history",{
+  // 5枠＋共通設定のコピー（保存後にUIから変更しても当時の記録は独立）。
+  state=JSON.parse(JSON.stringify(v2State));
+  if(!state||!Array.isArray(state.slots)||state.slots.length!==5)return;
+ }catch(e){console.warn('計算履歴の5体編成作成エラー',e);return;}
+ try{
+  var r=await supabaseClient.rpc('save_monbus_calculation_history_snapshot',{
    p_session_id:analyticsSessionId,
    p_character_name:s.character_name,
    p_weapon_name:s.weapon_name,
@@ -3851,11 +3981,12 @@ async function saveCalculationHistory(){
    p_oipoka_passive_name:s.oipoka_passive_name,
    p_buff_atk:s.buff_atk,
    p_buff_def:s.buff_def,
-   p_buff_spd:s.buff_spd
+   p_buff_spd:s.buff_spd,
+   p_state_snapshot:state
   });
   if(r.error)throw r.error;
-  if(document.body.dataset.page==="data")loadCalculationHistory();
- }catch(e){console.warn("計算履歴保存未設定",e)}
+  if(document.body.dataset.page==='data')loadCalculationHistory();
+ }catch(e){console.warn('5体編成付き計算履歴の保存エラー',e);}
 }
 function trackCalculationInteraction(){
  recordCalculatorUse();
@@ -3880,37 +4011,137 @@ async function loadUsageStats(){
   if($('homeViewsStatus'))$('homeViewsStatus').textContent='閲覧数を取得できません。';
  }
 }
+/* 管理画面：通常5件。管理者・共同管理者だけ20件まで展開する。 */
+var historyExpanded=false,historyRows=[],historyPendingRestore=null,historyDialogPreviousFocus=null,historyLoadSerial=0;
+function historyCanExpand(){return isMainAdmin()||isStratosMember();}
+function historyFindIdByName(type,name){
+ if(!name)return '';
+ var found=(db[type]||[]).find(function(x){return x&&x.name===name;});
+ return found?String(found.id):'';
+}
+function historyOldState(row){
+ // 旧履歴にない残り4体、個別覚醒値やルーン値は推測せず初期値を使用。
+ var st=v2NewParty(),a=st.slots[0];
+ a.character=historyFindIdByName('characters',row.character_name);
+ a.weapon=historyFindIdByName('weapons',row.weapon_name);
+ a.talisman=historyFindIdByName('talismans',row.talisman_name);
+ if(Array.isArray(row.passive_names))row.passive_names.slice(0,5).forEach(function(n,i){st.shared.passives[i]=historyFindIdByName('passives',n);});
+ var modes={'ギルドバトル以外':'normal','ギルドバトル中':'guild','ギルドバトル中(攻撃時)':'attack','ギルドバトル中(おいポカ時)':'oipoka'};
+ st.shared.guild=modes[row.guild_mode]||'normal';
+ st.shared.oipoka=historyFindIdByName('passives',row.oipoka_passive_name);
+ ['atk','def','spd'].forEach(function(k){st.shared.buff[k]=Number(row['buff_'+k])||0;});
+ return st;
+}
+function historyHasFullState(row){
+ return !!(row&&row.state_snapshot&&Array.isArray(row.state_snapshot.slots)&&row.state_snapshot.slots.length===5&&row.state_snapshot.shared&&typeof row.state_snapshot.shared==='object');
+}
+function historyCancelRestore(){
+ historyPendingRestore=null;
+ var overlay=$('historyRestoreOverlay');if(overlay)overlay.hidden=true;
+ if(historyDialogPreviousFocus&&typeof historyDialogPreviousFocus.focus==='function')historyDialogPreviousFocus.focus();
+ historyDialogPreviousFocus=null;
+}
+function historyConfirmRestore(){
+ var record=historyPendingRestore;
+ if(!record)return;
+ if(!v2Ready){alert('計算ツールの読み込みが終わっていないため、履歴を反映できません。');historyCancelRestore();return;}
+ var state;
+ try{state=v3PresetRestoreState(historyHasFullState(record)?record.state_snapshot:historyOldState(record));}
+ catch(e){console.warn('履歴の復元エラー',e);alert('この履歴の読み込みに失敗しました。');historyCancelRestore();return;}
+ historyPendingRestore=null;
+ $('historyRestoreOverlay').hidden=true;
+ historyDialogPreviousFocus=null;
+ v2State=state;
+ // Version4のバフ符号表示も、復元された編成の値に揃える。
+ if(typeof v4BuffNegative!=='undefined'&&v4BuffNegative){
+  ['atk','def','spd'].forEach(function(k){v4BuffNegative[k]=(Number(state.shared.buff[k])||0)<0;});
+ }
+ v2CalculateAndRender(true);
+ if(typeof v3PresetRenderComparison==='function')v3PresetRenderComparison();
+ page('calc');
+ trackCalculationInteraction();
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function historyOpenRestore(index){
+ var row=historyRows[index];if(!row)return;
+ historyPendingRestore=row;
+ historyDialogPreviousFocus=document.activeElement;
+ var full=historyHasFullState(row);
+ $('historyRestoreExplanation').textContent=full
+  ?'現在の5体編成・武器・タリスマン・パッシブ・覚醒値・ルーン・ギルドバトル設定を、選択した履歴に置き換えます。保存していない変更は失われます。'
+  :'これは改善前の古い履歴です。5体分の編成情報が残っていないため、記録済みの1体と共通設定のみ復元します。ほかの4枠は未選択になります。よろしいですか？';
+ $('historyRestoreOverlay').hidden=false;
+ $('historyRestoreYes').focus();
+}
+function initCalculationHistoryControls(){
+ var list=$('calculationHistoryList');if(!list||list.dataset.historyBound)return;
+ list.dataset.historyBound='1';
+ list.addEventListener('click',function(event){
+  var target=event.target.closest('[data-history-index]');
+  if(target&&list.contains(target))historyOpenRestore(Number(target.dataset.historyIndex));
+ });
+ $('calculationHistoryMore').addEventListener('click',function(){
+  if(!historyCanExpand())return;
+  historyExpanded=!historyExpanded;
+  loadCalculationHistory();
+ });
+ $('historyRestoreYes').addEventListener('click',historyConfirmRestore);
+ $('historyRestoreNo').addEventListener('click',historyCancelRestore);
+ $('historyRestoreOverlay').addEventListener('click',function(event){if(event.target===this)historyCancelRestore();});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'&&historyPendingRestore){event.preventDefault();historyCancelRestore();}});
+}
 async function loadCalculationHistory(){
- var list=$("calculationHistoryList"),status=$("calculationHistoryStatus");
+ var list=$('calculationHistoryList'),status=$('calculationHistoryStatus');
  if(!list)return;
+ initCalculationHistoryControls();
+ var serial=++historyLoadSerial;
+ if(!historyCanExpand())historyExpanded=false;
+ var admin=historyCanExpand(),limit=admin&&historyExpanded?20:5;
+ var title=$('calculationHistoryTitle');
+ if(title)title.textContent='最近の計算履歴（'+limit+'件まで）';
  try{
-  var r=await supabaseClient.from("calculation_history")
-   .select("session_id,updated_at,character_name,weapon_name,talisman_name,passive_names,guild_mode,oipoka_passive_name,buff_atk,buff_def,buff_spd")
-   .order("updated_at",{ascending:false}).limit(5);
-  if(r.error)throw r.error;
-  var rows=r.data||[];
-  if(!rows.length){list.innerHTML='<div class="history-empty">まだ計算履歴はありません</div>';}
-  else{
-   list.innerHTML=rows.map(function(row){
-    var passives=Array.isArray(row.passive_names)&&row.passive_names.length?row.passive_names.join(" / "):"未選択";
-    var oipoka=row.oipoka_passive_name?'<div class="history-entry-row"><span class="history-entry-label">おいポカ</span><span class="history-entry-value">'+esc(row.oipoka_passive_name)+'</span></div>':"";
-    var buff='攻撃 '+((Number(row.buff_atk)||0)>0?"+":"")+(Number(row.buff_atk)||0)+'% / 防御 '+((Number(row.buff_def)||0)>0?"+":"")+(Number(row.buff_def)||0)+'% / 素早さ '+((Number(row.buff_spd)||0)>0?"+":"")+(Number(row.buff_spd)||0)+'%';
-    return '<div class="history-entry">'+
-      '<div class="history-entry-time">'+esc(formatHistoryTime(row.updated_at))+'</div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">キャラ</span><span class="history-entry-value">'+esc(row.character_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">武器</span><span class="history-entry-value">'+esc(row.weapon_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">タリスマン</span><span class="history-entry-value">'+esc(row.talisman_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">パッシブ</span><span class="history-entry-value">'+esc(passives)+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">ギルド</span><span class="history-entry-value">'+esc(row.guild_mode||"ギルドバトル以外")+'</span></div>'+oipoka+
-      '<div class="history-entry-row"><span class="history-entry-label">バフ/デバフ</span><span class="history-entry-value">'+esc(buff)+'</span></div>'+
-    '</div>';
-   }).join("");
-  }
-  if(status)status.textContent="全端末共通の最新5件を表示しています。";
+  var req=await supabaseClient.from('calculation_history')
+   .select('session_id,updated_at,character_name,weapon_name,talisman_name,passive_names,guild_mode,oipoka_passive_name,buff_atk,buff_def,buff_spd,state_snapshot')
+   .order('updated_at',{ascending:false}).limit(admin?20:5);
+  if(req.error)throw req.error;
+  if(serial!==historyLoadSerial)return;
+  if(!historyCanExpand()){historyExpanded=false;limit=5;}
+  historyRows=(req.data||[]).slice(0,limit);
+  if(!historyRows.length)list.innerHTML='<div class="history-empty">まだ計算履歴はありません</div>';
+  else list.innerHTML=historyRows.map(function(row,i){
+   var full=historyHasFullState(row),summary=(Array.isArray(row.passive_names)&&row.passive_names.length?row.passive_names.join(' / '):'未選択');
+   var oipoka=row.oipoka_passive_name?'<div class="history-entry-row"><span class="history-entry-label">おいポカ</span><span class="history-entry-value">'+esc(row.oipoka_passive_name)+'</span></div>':'';
+   var buff='攻撃 '+(Number(row.buff_atk)>0?'+':'')+(Number(row.buff_atk)||0)+'% / 防御 '+(Number(row.buff_def)>0?'+':'')+(Number(row.buff_def)||0)+'% / 素早さ '+(Number(row.buff_spd)>0?'+':'')+(Number(row.buff_spd)||0)+'%';
+   var members='';
+   if(full){
+    members='<div class="history-entry-row"><span class="history-entry-label">5体の編成</span><span class="history-entry-value">保存済み</span></div>'+
+     row.state_snapshot.slots.map(function(slot,n){
+      slot=slot||{};
+      var character=slot.character?v2Name('characters',slot.character):'未選択';
+      var weapon=slot.weapon?v2Name('weapons',slot.weapon):'未選択';
+      var talisman=slot.talisman?v2Name('talismans',slot.talisman):'未選択';
+      return '<div class="history-member"><strong>'+(n+1)+'体目：'+esc(character)+'</strong><small>武器：'+esc(weapon)+' / タリスマン：'+esc(talisman)+'</small></div>';
+     }).join('');
+   }else members='<div class="history-entry-row"><span class="history-entry-label">旧履歴</span><span class="history-entry-value">1体分の記録のみ</span></div>';
+   return '<button type="button" class="history-entry history-select" data-history-index="'+i+'" aria-label="'+esc(formatHistoryTime(row.updated_at))+'の履歴を確認して読み込む">'+
+    '<div class="history-entry-time">'+esc(formatHistoryTime(row.updated_at))+'</div>'+members+
+    '<div class="history-entry-row"><span class="history-entry-label">記録対象</span><span class="history-entry-value">'+esc(row.character_name||'未選択')+'</span></div>'+
+    '<div class="history-entry-row"><span class="history-entry-label">パッシブ</span><span class="history-entry-value">'+esc(summary)+'</span></div>'+
+    '<div class="history-entry-row"><span class="history-entry-label">ギルド</span><span class="history-entry-value">'+esc(row.guild_mode||'ギルドバトル以外')+'</span></div>'+oipoka+
+    '<div class="history-entry-row"><span class="history-entry-label">バフ・デバフ</span><span class="history-entry-value">'+esc(buff)+'</span></div>'+
+    '<div class="history-tap-hint">タップして確認・復元</div></button>';
+  }).join('');
+  var actions=$('calculationHistoryMoreActions'),button=$('calculationHistoryMore');
+  if(actions)actions.hidden=!(historyCanExpand()&&((req.data||[]).length>5||historyExpanded));
+  if(button)button.textContent=historyExpanded?'5件表示に戻す':'さらに表示（最大20件）';
+  if(title)title.textContent='最近の計算履歴（'+(historyCanExpand()&&historyExpanded?20:5)+'件まで）';
+  if(status)status.textContent='全端末共通の最新履歴を表示。履歴を選ぶと確認後に編成を復元できます。';
  }catch(e){
-  console.warn("計算履歴取得エラー",e);
-  list.innerHTML='<div class="history-empty">履歴用のSupabase設定が必要です</div>';
-  if(status)status.textContent="設定用SQLをSupabaseで実行してください。";
+  if(serial!==historyLoadSerial)return;
+  console.warn('計算履歴取得エラー',e);
+  list.innerHTML='<div class="history-empty">履歴を読み込めませんでした</div>';
+  var a=$('calculationHistoryMoreActions');if(a)a.hidden=true;
+  if(status)status.textContent='履歴の取得に失敗しました。';
  }
 }
 function loadAdminDashboard(){loadUsageStats();loadCalculationHistory();}
@@ -3964,6 +4195,7 @@ function setResultThumb(id,itemData){ /* Version2 has its own result images. */ 
 function passiveMatchingActive(){return passiveSchemaReady&&(passiveRulesGlobalEnabled||(canEditData()&&passivePreviewEnabled));}
 function passiveRuleMatches(p,c){
  if(!p)return false;
+ if(isDualPassive(p)){var parts=dualPassiveParts(p,c);return parts.race||parts.element;}
  // 全端末で判定OFF + この端末の確認OFF = 全パッシブを従来どおり適用。
  if(!passiveMatchingActive())return true;
  if(!c||!c.id)return false;
@@ -3996,15 +4228,21 @@ function v3ShowPassiveMatchSummary(){
  var c=v2Find('characters',v2State.slots[v2State.active].character),sh=v2State.shared;
  if(!c){box.textContent='キャラクターを選択するとパッシブ対象が表示されます。';return;}
  var enabled=passiveMatchingActive();
- var status=enabled?(passiveRulesGlobalEnabled?'対象判定ON':'この端末の確認モード'):'対象判定OFF（従来の計算）';
+ var status=enabled?(passiveRulesGlobalEnabled?'従来パッシブの対象判定ON':'従来パッシブの確認モード'):'従来パッシブの対象判定OFF';
  var ps=sh.passives.map(function(id){return v2Find('passives',id);}).filter(Boolean);
  if(sh.guild==='oipoka'&&sh.oipoka){var extra=v2Find('passives',sh.oipoka);if(extra)ps.push(extra);}
- var matches=ps.map(function(p){return {name:p.name,match:passiveRuleMatches(p,c),pending:(!isPassiveMetaReady(p)||!isCharacterMetaReady(c))};});
- var line=matches.length?matches.map(function(x){return '<span class="'+(x.match?'match-ok':'match-ng')+'">'+esc(x.name)+'：'+(enabled?(x.pending?'未登録・暫定適用':(x.match?'対象':'対象外')):'無条件適用')+'</span>';}).join('<br>'):'パッシブ未選択';
- box.innerHTML='<b>'+esc(status)+'</b><br>属性：'+esc(c.element||'未設定')+' / 種族：'+esc(c.race||'未設定')+'<br>'+line;
+ var lines=ps.map(function(p){
+  if(isDualPassive(p)){
+   var parts=dualPassiveParts(p,c),ok=parts.race||parts.element;
+   return '<span class="'+(ok?'match-ok':'match-ng')+'">'+esc(p.name)+'：種族'+(parts.race?'○':'×')+' / 属性'+(parts.element?'○':'×')+'</span>';
+  }
+  var hit=passiveRuleMatches(p,c),pending=(!isPassiveMetaReady(p)||!isCharacterMetaReady(c));
+  return '<span class="'+(hit?'match-ok':'match-ng')+'">'+esc(p.name)+'：'+(enabled?(pending?'未登録・暫定適用':hit?'対象':'対象外'):'無条件適用（従来）')+'</span>';
+ });
+ box.innerHTML='<b>'+esc(status)+'</b><br>※種族・属性別パッシブは常に個別判定<br>属性：'+esc(c.element||'未設定')+' / 種族：'+esc(c.race||'未設定')+'<br>'+(lines.length?lines.join('<br>'):'パッシブ未選択');
 }
 function isCharacterMetaReady(x){return Boolean(x.element)&&Boolean(x.race);}
-function isPassiveMetaReady(x){return x.target_mode==='all'||(x.target_mode==='limited'&&(x.target_elements.length+x.target_races.length)>0);}
+function isPassiveMetaReady(x){if(isDualPassive(x))return x.target_races.length>0&&x.target_elements.length>0;return x.target_mode==='all'||(x.target_mode==='limited'&&(x.target_elements.length+x.target_races.length)>0);}
 function passiveRuleCounts(){return {chars:db.characters.filter(isCharacterMetaReady).length,totalChars:db.characters.length,
  passives:db.passives.filter(isPassiveMetaReady).length,totalPassives:db.passives.length};}
 function refreshPassiveRuleDashboard(){
@@ -4106,7 +4344,7 @@ function calc(){
    if(!id)return;
    var p=db.passives.find(function(x){return String(x.id)===String(id)});
    if(!p)return;
-   if(passiveRuleMatches(p,c))STAT_KEYS.forEach(function(k){passive[k]+=Number(p.stats[k]||0)/100;});
+   var effective=passiveStatsForCharacter(p,c);STAT_KEYS.forEach(function(k){passive[k]+=effective[k]/100;});
  });
  var guildMode=$("guildBattleMode")?$("guildBattleMode").value:"normal";
  var guildModeLabels={normal:"ギルドバトル以外",guild:"ギルドバトル中",attack:"ギルドバトル中(攻撃時)",oipoka:"ギルドバトル中(おいポカ時)"};
@@ -4120,7 +4358,7 @@ function calc(){
  if(extraPassiveNameEl)extraPassiveNameEl.textContent=(extraPassive&&extraPassive.name)?extraPassive.name:"未選択";
  setResultThumb("selectedOipokaPassiveImage",extraPassive||null);
  if(guildMode==="oipoka"){
-   if(extraPassive&&passiveRuleMatches(extraPassive,c))STAT_KEYS.forEach(function(k){passive[k]+=Number(extraPassive.stats[k]||0)/100;});
+   if(extraPassive){var extraEffective=passiveStatsForCharacter(extraPassive,c);STAT_KEYS.forEach(function(k){passive[k]+=extraEffective[k]/100;});}
  }
 
  var rune={
@@ -4943,8 +5181,16 @@ function render(){
  var box=$("list"),arr=(db[manager]||[]).slice(),title=manager==="characters"?"キャラ":manager==="weapons"?"武器":manager==="talismans"?"タリスマン":"パッシブ";
  arr.sort(function(a,b){return String(a.name).localeCompare(String(b.name),"ja")});
  var weaponTypeFilterHtml=manager==="weapons"?'<div class="sort-bar"><select id="managerWeaponType"><option value="">全武器種</option><option value="剣">剣</option><option value="槍">槍</option><option value="鈍器">鈍器</option><option value="杖">杖</option><option value="弓">弓</option><option value="爪">爪</option><option value="牙">牙</option><option value="羽">羽</option><option value="__unset">未設定</option></select></div>':'';
- if(manager==="characters"||manager==="passives")weaponTypeFilterHtml+='<div class="sort-bar"><select id="managerMetaFilter"><option value="">すべて表示</option><option value="unready">未登録のみ</option><option value="ready">登録済みのみ</option></select></div>';
- box.innerHTML='<div class="card"><div style="font-weight:900">登録データ：'+title+'（'+arr.length+'件）</div>'+weaponTypeFilterHtml+'<div class="sort-bar"><select id="dataSort"><option value="name_asc">名前：昇順</option><option value="name_desc">名前：降順</option><option value="hp_desc">HP：降順</option><option value="sp_desc">SP：降順</option><option value="atk_desc">攻撃力：降順</option><option value="def_desc">防御力：降順</option><option value="spd_desc">素早さ：降順</option><option value="crit_desc">クリティカル：降順</option><option value="id_asc">登録順</option></select></div></div>';
+ if(manager==="characters"||manager==="passives"){
+   weaponTypeFilterHtml+='<div class="mb-manager-meta-filters" role="group" aria-label="属性・種族の絞り込み">'
+     +'<label for="managerElementFilter">属性で絞り込み<select id="managerElementFilter"><option value="">全属性</option>'
+     +ELEMENT_OPTIONS.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('')+'</select></label>'
+     +'<label for="managerRaceFilter">種族で絞り込み<select id="managerRaceFilter"><option value="">全種族</option>'
+     +RACE_OPTIONS.map(function(v){return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join('')+'</select></label>'
+     +'</div>';
+   weaponTypeFilterHtml+='<div class="sort-bar"><select id="managerMetaFilter"><option value="">すべて表示</option><option value="unready">未登録のみ</option><option value="ready">登録済みのみ</option></select></div>';
+ }
+ box.innerHTML='<div class="card"><div style="font-weight:900">登録データ：'+title+'（'+arr.length+'件）</div>'+weaponTypeFilterHtml+'<div class="sort-bar"><select id="dataSort"><option value="name_asc">名前：昇順</option><option value="name_desc">名前：降順</option><option value="hp_desc">HP：降順</option><option value="sp_desc">SP：降順</option><option value="atk_desc">攻撃力：降順</option><option value="def_desc">防御力：降順</option><option value="spd_desc">素早さ：降順</option><option value="crit_desc">クリティカル：降順</option><option value="id_asc">登録順</option></select></div>'+(manager==="characters"||manager==="passives"?'<div id="managerFilterCount" class="mb-manager-filter-count" role="status" aria-live="polite"></div>':'')+'</div>';
  var sort=$("dataSort");sort.onchange=function(){
    var v=this.value;
    if(v==="name_desc")arr.sort(function(a,b){return String(b.name).localeCompare(String(a.name),"ja")});
@@ -4952,7 +5198,8 @@ function render(){
    else if(/^(hp|sp|atk|def|spd|crit)_desc$/.test(v)){
      var key=v.replace("_desc","");
      arr.sort(function(a,b){
-       var diff=Number((b.stats||{})[key]||0)-Number((a.stats||{})[key]||0);
+       var aa=manager==='passives'?passiveCombinedStats(a):a.stats,bb=manager==='passives'?passiveCombinedStats(b):b.stats;
+       var diff=Number((bb||{})[key]||0)-Number((aa||{})[key]||0);
        return diff!==0?diff:String(a.name).localeCompare(String(b.name),"ja");
      });
    }else arr.sort(function(a,b){return String(a.name).localeCompare(String(b.name),"ja")});
@@ -4961,19 +5208,45 @@ function render(){
  var managerWeaponType=$("managerWeaponType");
  if(managerWeaponType)managerWeaponType.onchange=draw;
  var readyFilter=$("managerMetaFilter");if(readyFilter)readyFilter.onchange=draw;
+ var elementFilter=$("managerElementFilter"),raceFilter=$("managerRaceFilter");
+ if(elementFilter)elementFilter.onchange=draw;
+ if(raceFilter)raceFilter.onchange=draw;
  function draw(){
    Array.from(box.querySelectorAll(".item")).forEach(function(e){e.remove()});
+   var previousEmpty=box.querySelector(".mb-manager-empty");if(previousEmpty)previousEmpty.remove();
    var shown=arr;
    if(manager==="weapons"&&managerWeaponType&&managerWeaponType.value){var f=managerWeaponType.value;shown=arr.filter(function(x){return f==="__unset"?!(x.weapon_type||""):(x.weapon_type||"")===f;});}
    if(readyFilter&&readyFilter.value){shown=shown.filter(function(x){var ready=manager==="characters"?isCharacterMetaReady(x)&&Array.isArray(x.allowed_weapon_types)&&x.allowed_weapon_types.length>0:isPassiveMetaReady(x);return readyFilter.value==="ready"?ready:!ready;});}
+   // 詳細設定の属性・種族で完全一致。両方選択時はAND条件。
+   // パッシブは「対象を限定」に登録された属性・種族のみを検索対象とする。
+   if(elementFilter||raceFilter){
+     var element=elementFilter?elementFilter.value:"",race=raceFilter?raceFilter.value:"";
+     if(element||race)shown=shown.filter(function(x){
+       if(manager==="characters")return (!element||x.element===element)&&(!race||x.race===race);
+       if(manager==="passives")return x.target_mode==="limited"
+         &&(!element||(Array.isArray(x.target_elements)&&x.target_elements.includes(element)))
+         &&(!race||(Array.isArray(x.target_races)&&x.target_races.includes(race)));
+       return true;
+     });
+     var count=$("managerFilterCount");if(count)count.textContent="表示 "+shown.length+"件 / 全"+arr.length+"件";
+     if(shown.length===0){
+       var empty=document.createElement("div");empty.className="card mb-manager-empty";
+       empty.textContent="一致するデータがありません。属性・種族・登録状態の条件を変更してください。";
+       box.appendChild(empty);
+     }
+   }
    shown.forEach(function(x){
     var el=document.createElement("div");el.className="item";
     var stats='<div class="stats">';
-    STAT_KEYS.forEach(function(k){stats+='<span><b>'+STAT_LABELS[k]+'</b><b>'+Number(x.stats[k]||0).toLocaleString()+'</b></span>'});
+    var shownStats=manager==='passives'?passiveCombinedStats(x):x.stats;
+    STAT_KEYS.forEach(function(k){stats+='<span><b>'+STAT_LABELS[k]+'</b><b>'+Number(shownStats[k]||0).toLocaleString()+(manager==='passives'?'%':'')+'</b></span>'});
     stats+='</div>';
     var typeLabel=manager==="weapons"?'<div class="metadata-line">武器種：'+esc(x.weapon_type||"未設定")+'</div>':
      manager==="characters"?'<div class="metadata-line">属性：'+esc(x.element||"未設定")+' / 種族：'+esc(x.race||"未設定")+'<br>装備可能武器種：'+esc(Array.isArray(x.allowed_weapon_types)&&x.allowed_weapon_types.length?x.allowed_weapon_types.join('・'):"未登録")+'<br>紐付けパッシブ：'+esc(x.linked_passive_id?v2Name('passives',x.linked_passive_id):'未設定')+'</div>':
-     manager==="passives"?'<div class="metadata-line">対象：'+esc(x.target_mode==="all"?"全キャラクター":x.target_mode==="limited"?('属性 ['+x.target_elements.join('・')+'] / 種族 ['+x.target_races.join('・')+']'):"未設定")+'</div>':'';
+     manager==="passives"?'<div class="metadata-line">'+(isDualPassive(x)?
+      '【種族パッシブ】'+esc(x.target_races.join('・'))+'：'+esc(STAT_KEYS.filter(function(k){return (Number(x.race_passive_stats[k])||0)!==0;}).map(function(k){return STAT_LABELS[k]+' '+x.race_passive_stats[k]+'%';}).join(' / ')||'0%')+
+      '<br>【属性パッシブ】'+esc(x.target_elements.join('・'))+'：'+esc(STAT_KEYS.filter(function(k){return (Number(x.element_passive_stats[k])||0)!==0;}).map(function(k){return STAT_LABELS[k]+' '+x.element_passive_stats[k]+'%';}).join(' / ')||'0%'):
+      '対象：'+esc(x.target_mode==="all"?"全キャラクター":x.target_mode==="limited"?('属性 ['+x.target_elements.join('・')+'] / 種族 ['+x.target_races.join('・')+']'):"未設定"))+'</div>':'';
     var actionHtml='';
     if(canEditData()){
       actionHtml='<div class="item-actions" style="display:flex;"><button class="btn secondary small edit" type="button">編集</button>'
@@ -5006,11 +5279,25 @@ function updateMetaEditorVisibility(){
  var cg=$("characterMetaGroup"),pg=$("passiveMetaGroup");
  if(cg)cg.classList.toggle("active",manager==="characters");
  if(pg)pg.classList.toggle("active",manager==="passives");
+ updatePassiveEffectTypeVisibility();
+}
+function updatePassiveEffectTypeVisibility(){
+ var dual=manager==="passives"&&$("passiveEffectType").value==="dual";
+ $("dualPassiveGroup").hidden=!dual;
+ $("legacyPassiveFields").hidden=dual;
+ $("legacyPassiveStatFields").hidden=dual;
  updateTargetFieldsVisibility();
 }
 function updateTargetFieldsVisibility(){
  var box=$("passiveTargetFields");if(box)box.style.display=$("dataTargetMode").value==="limited"?"block":"none";
 }
+function readDualPassiveInput(group){
+ var result={};STAT_KEYS.forEach(function(k){var el=$("dual"+group+k.charAt(0).toUpperCase()+k.slice(1));result[k]=Number(el.value)||0;});return result;
+}
+function writeDualPassiveInput(group,stats){
+ STAT_KEYS.forEach(function(k){var el=$("dual"+group+k.charAt(0).toUpperCase()+k.slice(1));var v=Number(stats&&stats[k])||0;el.value=v?String(v):"";});
+}
+
 function v3RenderPassiveLinkOptions(selectedId){
  var select=$('dataLinkedPassive'),filter=$('dataLinkedPassiveFilter');
  if(!select)return;
@@ -5030,7 +5317,7 @@ function makeChoiceOptions(){
  var el=$("dataElement"),ra=$("dataRace");
  el.innerHTML='<option value="">未設定</option>'+ELEMENT_OPTIONS.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
  ra.innerHTML='<option value="">未設定</option>'+RACE_OPTIONS.map(function(x){return '<option value="'+x+'">'+x+'</option>'}).join('');
- [["targetElementChoices",ELEMENT_OPTIONS],["targetRaceChoices",RACE_OPTIONS],["allowedWeaponChoices",WEAPON_TYPE_OPTIONS]].forEach(function(pair){
+ [["targetElementChoices",ELEMENT_OPTIONS],["targetRaceChoices",RACE_OPTIONS],["targetElementChoicesDual",ELEMENT_OPTIONS],["targetRaceChoicesDual",RACE_OPTIONS],["allowedWeaponChoices",WEAPON_TYPE_OPTIONS]].forEach(function(pair){
    var grid=$(pair[0]);grid.innerHTML="";
    pair[1].forEach(function(value){
     var label=document.createElement("label"),check=document.createElement("input");
@@ -5042,18 +5329,19 @@ function getCheckedTargets(id){return Array.from($(id).querySelectorAll('input:c
 function setCheckedTargets(id,values){$(id).querySelectorAll('input').forEach(function(e){e.checked=(values||[]).indexOf(e.value)>=0});}
 function resetModal(){
  $("dataName").value="";
- $("dataElement").value="";$("dataRace").value="";$("dataTargetMode").value="unconfigured";
- setCheckedTargets('targetElementChoices',[]);setCheckedTargets('targetRaceChoices',[]);setCheckedTargets('allowedWeaponChoices',[]);
+ $("dataElement").value="";$("dataRace").value="";$("dataTargetMode").value="unconfigured";$("passiveEffectType").value="legacy";
+ setCheckedTargets('targetElementChoices',[]);setCheckedTargets('targetRaceChoices',[]);setCheckedTargets('targetElementChoicesDual',[]);setCheckedTargets('targetRaceChoicesDual',[]);setCheckedTargets('allowedWeaponChoices',[]);
+ writeDualPassiveInput('Race',null);writeDualPassiveInput('Element',null);
  updateMetaEditorVisibility();
  if($("dataWeaponType"))$("dataWeaponType").value="";
  if($('dataLinkedPassiveFilter'))$('dataLinkedPassiveFilter').value='';
  v3RenderPassiveLinkOptions('');
- ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=0});
+ ["statHp","statSp","statAtk","statDef","statSpd","statCrit"].forEach(function(id){$(id).value=""});
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl="";
  if($("dataImageFile"))$("dataImageFile").value="";
  setDataImagePreview("");
 }
-function add(){editId=null;$("modalTitle").textContent="データを追加";resetModal();if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";$("modal").classList.add("open")}
+function add(){editId=null;$("modalTitle").textContent="データを追加";resetModal();if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";$("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0}
 function edit(id){
  var x=db[manager].find(function(a){return a.id===id});if(!x)return;
  editId=id;$("modalTitle").textContent="データを編集";$("dataName").value=x.name;
@@ -5062,13 +5350,16 @@ function edit(id){
  if($('dataLinkedPassiveFilter'))$('dataLinkedPassiveFilter').value='';
  v3RenderPassiveLinkOptions(x.linked_passive_id||'');
  $("dataTargetMode").value=x.target_mode||'unconfigured';
+ $("passiveEffectType").value=manager==="passives"&&isDualPassive(x)?"dual":"legacy";
+ setCheckedTargets("targetRaceChoicesDual",x.target_races);setCheckedTargets("targetElementChoicesDual",x.target_elements);
+ writeDualPassiveInput("Race",x.race_passive_stats);writeDualPassiveInput("Element",x.element_passive_stats);
  setCheckedTargets('targetElementChoices',x.target_elements);setCheckedTargets('targetRaceChoices',x.target_races);
  updateMetaEditorVisibility();
  if($("weaponTypeModalGroup"))$("weaponTypeModalGroup").style.display=manager==="weapons"?"block":"none";
  if($("dataWeaponType"))$("dataWeaponType").value=manager==="weapons"?(x.weapon_type||""):"";
- $("statHp").value=x.stats.hp||0;$("statSp").value=x.stats.sp||0;$("statAtk").value=x.stats.atk||0;$("statDef").value=x.stats.def||0;$("statSpd").value=x.stats.spd||0;$("statCrit").value=x.stats.crit||0;
+ $("statHp").value=x.stats.hp||"";$("statSp").value=x.stats.sp||"";$("statAtk").value=x.stats.atk||"";$("statDef").value=x.stats.def||"";$("statSpd").value=x.stats.spd||"";$("statCrit").value=x.stats.crit||"";
  pendingImageFile=null;pendingRemoveImage=false;currentEditImageUrl=x.image_url||"";if($("dataImageFile"))$("dataImageFile").value="";setDataImagePreview(currentEditImageUrl);
- $("modal").classList.add("open")
+ $("modal").classList.add("open");$("modal").querySelector(".modal-box").scrollTop=0
 }
 function close(){ $("modal").classList.remove("open") }
 async function saveItem(){
@@ -5088,11 +5379,22 @@ async function saveItem(){
  }
  if(manager==='passives'){
   if(!passiveSchemaReady){alert('パッシブ対象列が利用できません。');return;}
-  var mode=$("dataTargetMode").value,te=getCheckedTargets('targetElementChoices'),tr=getCheckedTargets('targetRaceChoices');
-  if(mode==='limited'&&te.length+tr.length===0){alert('対象属性または対象種族を1つ以上選択してください。');return;}
-  row.target_mode=mode;
-  row.target_elements=mode==='limited'?te:[];
-  row.target_races=mode==='limited'?tr:[];
+  if($("passiveEffectType").value==="dual"){
+   if(!dualPassiveSchemaReady){alert('種族・属性別パッシブの保存列を取得できません。Supabaseを確認してください。');return;}
+   var tr=getCheckedTargets('targetRaceChoicesDual'),te=getCheckedTargets('targetElementChoicesDual');
+   if(!tr.length||!te.length){alert('種族パッシブの対象種族と属性パッシブの対象属性をそれぞれ選択してください。');return;}
+   row.target_mode='limited';row.target_races=tr;row.target_elements=te;
+   row.race_passive_stats=readDualPassiveInput('Race');row.element_passive_stats=readDualPassiveInput('Element');
+   // 単一パッシブの列を二重に反映しないようゼロとして保存。
+   STAT_KEYS.forEach(function(k){row[k]=0;});
+  }else{
+   var mode=$("dataTargetMode").value,te=getCheckedTargets('targetElementChoices'),tr=getCheckedTargets('targetRaceChoices');
+   if(mode==='limited'&&te.length+tr.length===0){alert('対象属性または対象種族を1つ以上選択してください。');return;}
+   row.target_mode=mode;
+   row.target_elements=mode==='limited'?te:[];
+   row.target_races=mode==='limited'?tr:[];
+   if(dualPassiveSchemaReady){row.race_passive_stats=null;row.element_passive_stats=null;}
+  }
  }
  var itemId=editId===null?Date.now():editId;
  var oldUrl=currentEditImageUrl||"";
@@ -5160,6 +5462,7 @@ $('dataLinkedPassive').addEventListener('change',function(){
  var st=$('v3PassiveLinkStatus');if(st)st.textContent='紐付け状況：'+(this.value?v2Name('passives',this.value):'未設定');
 });
 $("dataTargetMode").addEventListener('change',updateTargetFieldsVisibility);
+$("passiveEffectType").addEventListener('change',updatePassiveEffectTypeVisibility);
 $("passivePreview").addEventListener('change',function(){
  if(!canEditData()){this.checked=false;return;}
  passivePreviewEnabled=this.checked;
@@ -5329,17 +5632,60 @@ function mbFillPresets(){
   });if(Array.from(sel.options).some(function(o){return o.value===prev}))sel.value=prev;
  });
 }
+/* スレッド添付は「投稿ボタンを押した時点」の完全なコピーをJSONBへ保存。
+   個人プリセットのIDを参照しないため、その後の上書き・名前変更・削除と独立する。 */
 function mbPresetFromSelect(selectId){
- var id=$(selectId).value;if(!id)return {preset_name:null,preset_data:null};
- var p=v3Presets.find(function(x){return x.id===id;});
- if(!p||!p.state||!Array.isArray(p.state.slots)||p.state.slots.length!==5||!Array.isArray(p.results)||p.results.length!==5)throw Error('このプリセットの形式は公開できません。');
- var data={state:v3PresetCopy(p.state),results:v3PresetCopy(p.results),names:v3PresetCopy(p.names||[])};
- if(JSON.stringify(data).length>18000)throw Error('プリセットの容量が大きすぎます。');
- return {preset_name:p.name.slice(0,40),preset_data:data};
+ var selected=$(selectId),id=selected&&selected.value;
+ if(!id)return {preset_name:null,preset_data:null};
+ var original=v3Presets.find(function(x){return x.id===id;});
+ if(!original||!original.state||!Array.isArray(original.state.slots)||original.state.slots.length!==5||!Array.isArray(original.results)||original.results.length!==5)throw Error('このプリセットの形式は公開できません。');
+ // 名前・装備・パッシブ・最終予測値は保存されたプリセットの状態を複製する。
+ // 現在の計算欄やあとから変更される個人プリセットへの参照は保存しない。
+ var shot=v3PresetCopy({state:original.state,results:original.results,names:original.names||[]});
+ var shared=shot.state.shared||{};
+ shot.forum_snapshot={
+  version:1,
+  captured_at:new Date().toISOString(),
+  passive_names:Array.isArray(shared.passives)?shared.passives.map(function(p){return p?v2Name('passives',p):'未選択';}):[],
+  oipoka_name:shared.oipoka?v2Name('passives',shared.oipoka):'未選択'
+ };
+ if(JSON.stringify(shot).length>18000)throw Error('プリセットの容量が大きすぎます。');
+ return {preset_name:String(original.name).slice(0,40),preset_data:shot};
 }
+/* 画面の表示はDBのpreset_dataだけから組み立てる（v3Presetsは参照しない）。
+   旧スレッドのJSONBにも互換性を維持する。 */
 function mbPresetCard(record,where){
- if(!record.preset_data||!record.preset_name)return '';
- return '<div><span class="mb-preset-badge">編成プリセット：'+esc(record.preset_name)+'</span>'+
+ if(!record||!record.preset_data||!record.preset_name)return '';
+ var data=record.preset_data;
+ if(!data.state||!Array.isArray(data.state.slots)||data.state.slots.length!==5)return '';
+ var names=Array.isArray(data.names)?data.names:[];
+ var results=Array.isArray(data.results)?data.results:[];
+ var snap=data.forum_snapshot||{};
+ var savedAt=snap.captured_at||record.created_at||'';
+ var summary=data.state.slots.map(function(slot,i){
+  var n=names[i]||{};
+  return (i+1)+'. '+String(n.character||'未選択');
+ }).join(' / ');
+ var rows=data.state.slots.map(function(slot,i){
+  var n=names[i]||{},r=results[i];
+  var parts=(r&&typeof r==='object')?v2Stats.map(function(k){
+   var v=Number(r[k]);return v2Labels[k]+': '+(Number.isFinite(v)?v.toLocaleString('ja-JP'):'—');
+  }).join(' / '):'記録なし';
+  return '<div class="mb-snapshot-member"><b>'+(i+1)+'. '+esc(n.character||'未選択')+'</b>'+ 
+    '<small>武器：'+esc(n.weapon||'未選択')+' / タリスマン：'+esc(n.talisman||'未選択')+'</small>'+ 
+    '<small>'+esc(parts)+'</small></div>';
+ }).join('');
+ var shared=data.state.shared||{},guildNames={normal:'ギルドバトル以外',guild:'ギルドバトル中',attack:'ギルドバトル攻撃時',oipoka:'ギルドバトルおいポカ時'};
+ var passiveText='';
+ if(Array.isArray(snap.passive_names)&&snap.passive_names.length){
+  passiveText='<div class="mb-snapshot-shared">パッシブ：'+esc(snap.passive_names.join(' / '))+'</div>';
+ }
+ var guildText='<div class="mb-snapshot-shared">ギルド：'+esc(guildNames[shared.guild]||'未設定')+'</div>';
+ var dateText=savedAt?'<div class="mb-snapshot-saved-at">添付時点：'+esc(mbFmtDate(savedAt))+'</div>':'';
+ return '<div class="mb-snapshot-card"><span class="mb-preset-badge">編成プリセット（投稿時の保存版）：'+esc(record.preset_name)+'</span>'+ 
+  '<div class="mb-snapshot-note">投稿後に個人のプリセットを変更・削除しても、この編成は変更されません。</div>'+dateText+
+  '<div class="mb-snapshot-summary">'+esc(summary)+'</div>'+ 
+  '<details class="mb-snapshot-details"><summary>投稿時の5体編成・予測ステータスを見る</summary>'+rows+passiveText+guildText+'</details>'+ 
   '<div class="mb-commands"><button type="button" class="mb-action" data-mb-import="'+where+':'+Number(record.id)+'">この端末に保存</button></div></div>';
 }
 function mbImportRecord(record){
@@ -5444,7 +5790,7 @@ async function mbLoadThreads(){
  if(mbForumBusy)return;
  mbForumBusy=true;mbStatus('スレッド一覧を取得中…');
  try{
-  var r=await supabaseClient.from('mb_forum_threads').select('id,title,display_name,content,preset_name,preset_data,is_hidden,is_locked,created_at,user_id').order('created_at',{ascending:false}).limit(100);
+  var r=await supabaseClient.from('mb_forum_threads').select('id,title,display_name,content,preset_name,preset_data,is_hidden,is_locked,created_at,user_id').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(100);
   if(r.error)throw r.error;
   mbForumThreads=r.data||[];mbForumLoaded=true;
   $('mbThreadList').innerHTML=mbForumThreads.length?mbForumThreads.map(function(t){
@@ -5472,7 +5818,7 @@ async function mbOpenThread(id){
  try{
   var [a,b]=await Promise.all([
    supabaseClient.from('mb_forum_threads').select('*').eq('id',id).single(),
-   supabaseClient.from('mb_forum_replies').select('*').eq('thread_id',id).order('created_at',{ascending:true}).limit(200)
+   supabaseClient.from('mb_forum_replies').select('*').eq('thread_id',id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(200)
   ]);
   if(a.error)throw a.error;if(b.error)throw b.error;
   var t=a.data;mbForumThreadDetail=t;
@@ -5491,7 +5837,7 @@ async function mbSubmitThread(ev){ev.preventDefault();if(mbForumBusy)return;
  if(!name||name.length>18||title.length<4||title.length>80||!content||content.length>1000){alert('入力文字数を確認してください。');return;}
  if(mbIsUrl(title)||mbIsUrl(content)){alert('不正投稿対策のため外部リンクは書き込めません。');return;}
  mbForumBusy=true;try{
-  var user=await mbEnsureUser();var extra=mbPresetFromSelect('mbThreadPreset');
+  var extra=mbPresetFromSelect('mbThreadPreset');var user=await mbEnsureUser();
   var payload=Object.assign({user_id:user.id,display_name:name,title:title,content:content},extra);
   var r=await supabaseClient.from('mb_forum_threads').insert(payload).select('id').single();if(r.error)throw r.error;
   try{localStorage.setItem('mb_forum_display_name',name);}catch(e){}
@@ -5510,7 +5856,7 @@ async function mbSubmitReply(ev){ev.preventDefault();if(mbForumBusy||!mbForumAct
  if(content.length<1||content.length>1000){alert('本文は1～1000文字で入力してください。');return;}
  if(mbIsUrl(content)){alert('外部リンクを含む投稿はできません。');return;}
  mbForumBusy=true;try{
-  var user=await mbEnsureUser();var extra=mbPresetFromSelect('mbReplyPreset');
+  var extra=mbPresetFromSelect('mbReplyPreset');var user=await mbEnsureUser();
   var r=await supabaseClient.from('mb_forum_replies').insert(Object.assign({thread_id:mbForumActiveId,user_id:user.id,display_name:name.slice(0,18),content:content},extra));
   if(r.error)throw r.error;try{localStorage.setItem('mb_forum_display_name',name);}catch(e){}
   $('mbReplyForm').reset();
