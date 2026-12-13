@@ -123,6 +123,26 @@ body.admin-mode #calcPage .hint, body.admin-mode #calcPage small, body.admin-mod
 .usage-stat-card b{display:block;font-size:28px;color:#fff;font-weight:900}
 .dashboard-status{font-size:11px;color:#9ca8c0;margin-top:8px;line-height:1.5}
 .history-list{display:grid;gap:8px}
+/* 履歴アップグレード：詳細付きの選択項目、権限付き追加表示、確認画面 */
+#historyCard .history-entry.history-select{display:block;width:100%;height:auto;min-width:0;margin:0;text-align:left;color:inherit;background:var(--surface-2,#1d2740);font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;border:1px solid var(--border,#303b59)}
+#historyCard .history-entry.history-select:focus-visible{outline:3px solid var(--accent,#4da3ff);outline-offset:2px}
+#historyCard .history-entry .history-member{margin-top:7px;padding:7px;border-radius:7px;border:1px solid var(--border,#303b59);background:rgba(0,0,0,.08);text-align:left}
+#historyCard .history-entry .history-member strong{display:block;font-size:12px;font-weight:900}
+#historyCard .history-entry .history-member small{display:block;margin-top:3px;font-size:11px;line-height:1.5;word-break:break-word;color:inherit;opacity:.92}
+#historyCard .history-tap-hint{margin-top:10px;text-align:right;font-size:11px;font-weight:900;color:var(--accent,#9ad6ff)}
+#historyCard .history-more-actions{display:flex;justify-content:flex-end;margin-top:10px}
+#historyCard .history-more-actions[hidden]{display:none!important}
+#historyCard .history-more-actions button{min-width:124px;width:auto;padding:0 14px}
+.history-restore-overlay[hidden]{display:none!important}
+.history-restore-overlay{position:fixed;z-index:20000;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.70)}
+.history-restore-dialog{width:100%;max-width:420px;max-height:85vh;overflow-y:auto;background:var(--surface,#182844);color:var(--text,#fff);border:1px solid var(--border,#3f5d88);border-radius:16px;padding:20px;box-shadow:0 18px 70px rgba(0,0,0,.45)}
+.history-restore-dialog .history-confirm-title{font-weight:900;font-size:17px;line-height:1.7;text-align:center}
+.history-restore-dialog .history-confirm-explain{font-size:12px;line-height:1.7;color:var(--muted,#ddd);margin:12px 0}
+.history-restore-dialog .history-confirm-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.history-restore-dialog .history-confirm-buttons button{min-height:46px;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer}
+.history-restore-dialog .history-confirm-buttons button:first-child{background:var(--accent,#4da3ff);color:var(--accent-text,#15263a);border:0}
+.history-restore-dialog .history-confirm-buttons button:last-child{background:var(--input,#1d2740);color:var(--text,#fff);border:1px solid var(--border,#303b59)}
+
 .history-entry{background:#1d2740;border:1px solid #303b59;border-radius:12px;padding:11px}
 .history-entry-time{font-size:11px;color:#8f9bb5;margin-bottom:7px}
 .history-entry-row{display:grid;grid-template-columns:82px 1fr;gap:8px;padding:2px 0;font-size:12px;line-height:1.45}
@@ -3144,10 +3164,19 @@ html body[data-theme="rpg"][data-color-theme="stratos_color"] .v2-dialog :is(
 </section>
 
 <section id="dataPage" class="page" style="display:none">
+
+<div class="history-restore-overlay" id="historyRestoreOverlay" hidden>
+  <div class="history-restore-dialog" role="dialog" aria-modal="true" aria-labelledby="historyRestoreQuestion" aria-describedby="historyRestoreExplanation">
+    <div id="historyRestoreQuestion" class="history-confirm-title">計算ツールに履歴を反映しますか？</div>
+    <div id="historyRestoreExplanation" class="history-confirm-explain">現在の5体編成と共通設定を、選択した履歴で置き換えます。保存していない変更は失われます。</div>
+    <div class="history-confirm-buttons"><button type="button" id="historyRestoreYes">はい</button><button type="button" id="historyRestoreNo">いいえ</button></div>
+  </div>
+</div>
 <div class="card" id="historyCard" style="margin-bottom:12px">
-  <div class="dashboard-title">最近の計算履歴（5件）</div>
+  <div class="dashboard-title" id="calculationHistoryTitle">最近の計算履歴（5件）</div>
   <div id="calculationHistoryList" class="history-list"><div class="history-empty">履歴を読み込み中…</div></div>
-  <div id="calculationHistoryStatus" class="dashboard-status">全端末共通の最新5件を表示します。</div>
+  <div class="history-more-actions" id="calculationHistoryMoreActions" hidden><button type="button" class="btn secondary small" id="calculationHistoryMore">さらに表示（最大20件）</button></div>
+  <div id="calculationHistoryStatus" class="dashboard-status">履歴を選択し、確認後に計算ツールへ反映できます。</div>
 </div>
 
 <div>
@@ -3896,19 +3925,21 @@ function selectedDbName(type,selectId){
  return found&&found.name?found.name:"";
 }
 function currentCalculationSnapshot(){
- var passiveNames=[1,2,3,4,5].map(function(n){return selectedDbName("passives","passive"+n)}).filter(Boolean);
- var mode=$ ("guildBattleMode") ? $("guildBattleMode").value : "normal";
- var labels={normal:"ギルドバトル以外",guild:"ギルドバトル中",attack:"ギルドバトル中(攻撃時)",oipoka:"ギルドバトル中(おいポカ時)"};
+ var st=v2State&&v2State.slots?v2State:v2NewParty();
+ var active=st.slots[st.active]||st.slots[0]||v2NewSlot();
+ var sh=st.shared||{};
+ function name(type,id){var x=id?v2Find(type,id):null;return x?x.name:'';}
+ var labels={normal:'ギルドバトル以外',guild:'ギルドバトル中',attack:'ギルドバトル中(攻撃時)',oipoka:'ギルドバトル中(おいポカ時)'};
  return {
-  character_name:selectedDbName("characters","character"),
-  weapon_name:selectedDbName("weapons","weapon"),
-  talisman_name:selectedDbName("talismans","talisman"),
-  passive_names:passiveNames,
-  guild_mode:labels[mode]||"ギルドバトル以外",
-  oipoka_passive_name:mode==="oipoka"?selectedDbName("passives","oipokaPassive"):"",
-  buff_atk:Number($("buffAtk")&&$("buffAtk").value)||0,
-  buff_def:Number($("buffDef")&&$("buffDef").value)||0,
-  buff_spd:Number($("buffSpd")&&$("buffSpd").value)||0
+  character_name:name('characters',active.character),
+  weapon_name:name('weapons',active.weapon),
+  talisman_name:name('talismans',active.talisman),
+  passive_names:(sh.passives||[]).map(function(id){return name('passives',id);}).filter(Boolean),
+  guild_mode:labels[sh.guild]||labels.normal,
+  oipoka_passive_name:sh.guild==='oipoka'?name('passives',sh.oipoka):'',
+  buff_atk:Number(sh.buff&&sh.buff.atk)||0,
+  buff_def:Number(sh.buff&&sh.buff.def)||0,
+  buff_spd:Number(sh.buff&&sh.buff.spd)||0
  };
 }
 async function recordPageView(){
@@ -3928,9 +3959,15 @@ async function recordCalculatorUse(){
  }catch(e){console.warn("利用回数カウント未設定",e)}
 }
 async function saveCalculationHistory(){
- var s=currentCalculationSnapshot();
+ if(!v2Ready)return;
+ var s=currentCalculationSnapshot(),state;
  try{
-  var r=await supabaseClient.rpc("save_monbus_calculation_history",{
+  // 5枠＋共通設定のコピー（保存後にUIから変更しても当時の記録は独立）。
+  state=JSON.parse(JSON.stringify(v2State));
+  if(!state||!Array.isArray(state.slots)||state.slots.length!==5)return;
+ }catch(e){console.warn('計算履歴の5体編成作成エラー',e);return;}
+ try{
+  var r=await supabaseClient.rpc('save_monbus_calculation_history_snapshot',{
    p_session_id:analyticsSessionId,
    p_character_name:s.character_name,
    p_weapon_name:s.weapon_name,
@@ -3940,11 +3977,12 @@ async function saveCalculationHistory(){
    p_oipoka_passive_name:s.oipoka_passive_name,
    p_buff_atk:s.buff_atk,
    p_buff_def:s.buff_def,
-   p_buff_spd:s.buff_spd
+   p_buff_spd:s.buff_spd,
+   p_state_snapshot:state
   });
   if(r.error)throw r.error;
-  if(document.body.dataset.page==="data")loadCalculationHistory();
- }catch(e){console.warn("計算履歴保存未設定",e)}
+  if(document.body.dataset.page==='data')loadCalculationHistory();
+ }catch(e){console.warn('5体編成付き計算履歴の保存エラー',e);}
 }
 function trackCalculationInteraction(){
  recordCalculatorUse();
@@ -3969,37 +4007,137 @@ async function loadUsageStats(){
   if($('homeViewsStatus'))$('homeViewsStatus').textContent='閲覧数を取得できません。';
  }
 }
+/* 管理画面：通常5件。管理者・共同管理者だけ20件まで展開する。 */
+var historyExpanded=false,historyRows=[],historyPendingRestore=null,historyDialogPreviousFocus=null,historyLoadSerial=0;
+function historyCanExpand(){return isMainAdmin()||isStratosMember();}
+function historyFindIdByName(type,name){
+ if(!name)return '';
+ var found=(db[type]||[]).find(function(x){return x&&x.name===name;});
+ return found?String(found.id):'';
+}
+function historyOldState(row){
+ // 旧履歴にない残り4体、個別覚醒値やルーン値は推測せず初期値を使用。
+ var st=v2NewParty(),a=st.slots[0];
+ a.character=historyFindIdByName('characters',row.character_name);
+ a.weapon=historyFindIdByName('weapons',row.weapon_name);
+ a.talisman=historyFindIdByName('talismans',row.talisman_name);
+ if(Array.isArray(row.passive_names))row.passive_names.slice(0,5).forEach(function(n,i){st.shared.passives[i]=historyFindIdByName('passives',n);});
+ var modes={'ギルドバトル以外':'normal','ギルドバトル中':'guild','ギルドバトル中(攻撃時)':'attack','ギルドバトル中(おいポカ時)':'oipoka'};
+ st.shared.guild=modes[row.guild_mode]||'normal';
+ st.shared.oipoka=historyFindIdByName('passives',row.oipoka_passive_name);
+ ['atk','def','spd'].forEach(function(k){st.shared.buff[k]=Number(row['buff_'+k])||0;});
+ return st;
+}
+function historyHasFullState(row){
+ return !!(row&&row.state_snapshot&&Array.isArray(row.state_snapshot.slots)&&row.state_snapshot.slots.length===5&&row.state_snapshot.shared&&typeof row.state_snapshot.shared==='object');
+}
+function historyCancelRestore(){
+ historyPendingRestore=null;
+ var overlay=$('historyRestoreOverlay');if(overlay)overlay.hidden=true;
+ if(historyDialogPreviousFocus&&typeof historyDialogPreviousFocus.focus==='function')historyDialogPreviousFocus.focus();
+ historyDialogPreviousFocus=null;
+}
+function historyConfirmRestore(){
+ var record=historyPendingRestore;
+ if(!record)return;
+ if(!v2Ready){alert('計算ツールの読み込みが終わっていないため、履歴を反映できません。');historyCancelRestore();return;}
+ var state;
+ try{state=v3PresetRestoreState(historyHasFullState(record)?record.state_snapshot:historyOldState(record));}
+ catch(e){console.warn('履歴の復元エラー',e);alert('この履歴の読み込みに失敗しました。');historyCancelRestore();return;}
+ historyPendingRestore=null;
+ $('historyRestoreOverlay').hidden=true;
+ historyDialogPreviousFocus=null;
+ v2State=state;
+ // Version4のバフ符号表示も、復元された編成の値に揃える。
+ if(typeof v4BuffNegative!=='undefined'&&v4BuffNegative){
+  ['atk','def','spd'].forEach(function(k){v4BuffNegative[k]=(Number(state.shared.buff[k])||0)<0;});
+ }
+ v2CalculateAndRender(true);
+ if(typeof v3PresetRenderComparison==='function')v3PresetRenderComparison();
+ page('calc');
+ trackCalculationInteraction();
+ window.scrollTo({top:0,behavior:'auto'});
+}
+function historyOpenRestore(index){
+ var row=historyRows[index];if(!row)return;
+ historyPendingRestore=row;
+ historyDialogPreviousFocus=document.activeElement;
+ var full=historyHasFullState(row);
+ $('historyRestoreExplanation').textContent=full
+  ?'現在の5体編成・武器・タリスマン・パッシブ・覚醒値・ルーン・ギルドバトル設定を、選択した履歴に置き換えます。保存していない変更は失われます。'
+  :'これは改善前の古い履歴です。5体分の編成情報が残っていないため、記録済みの1体と共通設定のみ復元します。ほかの4枠は未選択になります。よろしいですか？';
+ $('historyRestoreOverlay').hidden=false;
+ $('historyRestoreYes').focus();
+}
+function initCalculationHistoryControls(){
+ var list=$('calculationHistoryList');if(!list||list.dataset.historyBound)return;
+ list.dataset.historyBound='1';
+ list.addEventListener('click',function(event){
+  var target=event.target.closest('[data-history-index]');
+  if(target&&list.contains(target))historyOpenRestore(Number(target.dataset.historyIndex));
+ });
+ $('calculationHistoryMore').addEventListener('click',function(){
+  if(!historyCanExpand())return;
+  historyExpanded=!historyExpanded;
+  loadCalculationHistory();
+ });
+ $('historyRestoreYes').addEventListener('click',historyConfirmRestore);
+ $('historyRestoreNo').addEventListener('click',historyCancelRestore);
+ $('historyRestoreOverlay').addEventListener('click',function(event){if(event.target===this)historyCancelRestore();});
+ document.addEventListener('keydown',function(event){if(event.key==='Escape'&&historyPendingRestore){event.preventDefault();historyCancelRestore();}});
+}
 async function loadCalculationHistory(){
- var list=$("calculationHistoryList"),status=$("calculationHistoryStatus");
+ var list=$('calculationHistoryList'),status=$('calculationHistoryStatus');
  if(!list)return;
+ initCalculationHistoryControls();
+ var serial=++historyLoadSerial;
+ if(!historyCanExpand())historyExpanded=false;
+ var admin=historyCanExpand(),limit=admin&&historyExpanded?20:5;
+ var title=$('calculationHistoryTitle');
+ if(title)title.textContent='最近の計算履歴（'+limit+'件まで）';
  try{
-  var r=await supabaseClient.from("calculation_history")
-   .select("session_id,updated_at,character_name,weapon_name,talisman_name,passive_names,guild_mode,oipoka_passive_name,buff_atk,buff_def,buff_spd")
-   .order("updated_at",{ascending:false}).limit(5);
-  if(r.error)throw r.error;
-  var rows=r.data||[];
-  if(!rows.length){list.innerHTML='<div class="history-empty">まだ計算履歴はありません</div>';}
-  else{
-   list.innerHTML=rows.map(function(row){
-    var passives=Array.isArray(row.passive_names)&&row.passive_names.length?row.passive_names.join(" / "):"未選択";
-    var oipoka=row.oipoka_passive_name?'<div class="history-entry-row"><span class="history-entry-label">おいポカ</span><span class="history-entry-value">'+esc(row.oipoka_passive_name)+'</span></div>':"";
-    var buff='攻撃 '+((Number(row.buff_atk)||0)>0?"+":"")+(Number(row.buff_atk)||0)+'% / 防御 '+((Number(row.buff_def)||0)>0?"+":"")+(Number(row.buff_def)||0)+'% / 素早さ '+((Number(row.buff_spd)||0)>0?"+":"")+(Number(row.buff_spd)||0)+'%';
-    return '<div class="history-entry">'+
-      '<div class="history-entry-time">'+esc(formatHistoryTime(row.updated_at))+'</div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">キャラ</span><span class="history-entry-value">'+esc(row.character_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">武器</span><span class="history-entry-value">'+esc(row.weapon_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">タリスマン</span><span class="history-entry-value">'+esc(row.talisman_name||"未選択")+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">パッシブ</span><span class="history-entry-value">'+esc(passives)+'</span></div>'+
-      '<div class="history-entry-row"><span class="history-entry-label">ギルド</span><span class="history-entry-value">'+esc(row.guild_mode||"ギルドバトル以外")+'</span></div>'+oipoka+
-      '<div class="history-entry-row"><span class="history-entry-label">バフ/デバフ</span><span class="history-entry-value">'+esc(buff)+'</span></div>'+
-    '</div>';
-   }).join("");
-  }
-  if(status)status.textContent="全端末共通の最新5件を表示しています。";
+  var req=await supabaseClient.from('calculation_history')
+   .select('session_id,updated_at,character_name,weapon_name,talisman_name,passive_names,guild_mode,oipoka_passive_name,buff_atk,buff_def,buff_spd,state_snapshot')
+   .order('updated_at',{ascending:false}).limit(admin?20:5);
+  if(req.error)throw req.error;
+  if(serial!==historyLoadSerial)return;
+  if(!historyCanExpand()){historyExpanded=false;limit=5;}
+  historyRows=(req.data||[]).slice(0,limit);
+  if(!historyRows.length)list.innerHTML='<div class="history-empty">まだ計算履歴はありません</div>';
+  else list.innerHTML=historyRows.map(function(row,i){
+   var full=historyHasFullState(row),summary=(Array.isArray(row.passive_names)&&row.passive_names.length?row.passive_names.join(' / '):'未選択');
+   var oipoka=row.oipoka_passive_name?'<div class="history-entry-row"><span class="history-entry-label">おいポカ</span><span class="history-entry-value">'+esc(row.oipoka_passive_name)+'</span></div>':'';
+   var buff='攻撃 '+(Number(row.buff_atk)>0?'+':'')+(Number(row.buff_atk)||0)+'% / 防御 '+(Number(row.buff_def)>0?'+':'')+(Number(row.buff_def)||0)+'% / 素早さ '+(Number(row.buff_spd)>0?'+':'')+(Number(row.buff_spd)||0)+'%';
+   var members='';
+   if(full){
+    members='<div class="history-entry-row"><span class="history-entry-label">5体の編成</span><span class="history-entry-value">保存済み</span></div>'+
+     row.state_snapshot.slots.map(function(slot,n){
+      slot=slot||{};
+      var character=slot.character?v2Name('characters',slot.character):'未選択';
+      var weapon=slot.weapon?v2Name('weapons',slot.weapon):'未選択';
+      var talisman=slot.talisman?v2Name('talismans',slot.talisman):'未選択';
+      return '<div class="history-member"><strong>'+(n+1)+'体目：'+esc(character)+'</strong><small>武器：'+esc(weapon)+' / タリスマン：'+esc(talisman)+'</small></div>';
+     }).join('');
+   }else members='<div class="history-entry-row"><span class="history-entry-label">旧履歴</span><span class="history-entry-value">1体分の記録のみ</span></div>';
+   return '<button type="button" class="history-entry history-select" data-history-index="'+i+'" aria-label="'+esc(formatHistoryTime(row.updated_at))+'の履歴を確認して読み込む">'+
+    '<div class="history-entry-time">'+esc(formatHistoryTime(row.updated_at))+'</div>'+members+
+    '<div class="history-entry-row"><span class="history-entry-label">記録対象</span><span class="history-entry-value">'+esc(row.character_name||'未選択')+'</span></div>'+
+    '<div class="history-entry-row"><span class="history-entry-label">パッシブ</span><span class="history-entry-value">'+esc(summary)+'</span></div>'+
+    '<div class="history-entry-row"><span class="history-entry-label">ギルド</span><span class="history-entry-value">'+esc(row.guild_mode||'ギルドバトル以外')+'</span></div>'+oipoka+
+    '<div class="history-entry-row"><span class="history-entry-label">バフ・デバフ</span><span class="history-entry-value">'+esc(buff)+'</span></div>'+
+    '<div class="history-tap-hint">タップして確認・復元</div></button>';
+  }).join('');
+  var actions=$('calculationHistoryMoreActions'),button=$('calculationHistoryMore');
+  if(actions)actions.hidden=!(historyCanExpand()&&((req.data||[]).length>5||historyExpanded));
+  if(button)button.textContent=historyExpanded?'5件表示に戻す':'さらに表示（最大20件）';
+  if(title)title.textContent='最近の計算履歴（'+(historyCanExpand()&&historyExpanded?20:5)+'件まで）';
+  if(status)status.textContent='全端末共通の最新履歴を表示。履歴を選ぶと確認後に編成を復元できます。';
  }catch(e){
-  console.warn("計算履歴取得エラー",e);
-  list.innerHTML='<div class="history-empty">履歴用のSupabase設定が必要です</div>';
-  if(status)status.textContent="設定用SQLをSupabaseで実行してください。";
+  if(serial!==historyLoadSerial)return;
+  console.warn('計算履歴取得エラー',e);
+  list.innerHTML='<div class="history-empty">履歴を読み込めませんでした</div>';
+  var a=$('calculationHistoryMoreActions');if(a)a.hidden=true;
+  if(status)status.textContent='履歴の取得に失敗しました。';
  }
 }
 function loadAdminDashboard(){loadUsageStats();loadCalculationHistory();}
