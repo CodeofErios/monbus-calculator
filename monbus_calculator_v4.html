@@ -1708,8 +1708,7 @@ body[data-theme="rpg"][data-color-theme="stratos_color"] textarea{
 <script id="v4-state-init">(function(){
 try {
   var pairs=[
-    ['monbus_calculator_v2_party_state_v1','monbus_calculator_v4_party_state_v1'],
-    ['monbus_v3_party_presets_v1','monbus_v4_party_presets_v1']
+    ['monbus_calculator_v2_party_state_v1','monbus_calculator_v4_party_state_v1']
   ];
   pairs.forEach(function(p){var existing=localStorage.getItem(p[0]);
     if(existing&&!localStorage.getItem(p[1]))localStorage.setItem(p[1],existing);});
@@ -2836,6 +2835,17 @@ body[data-page="threads"] #threadsPage{display:block!important}
 #threadsPage .mb-item-title{display:block;font-weight:900;font-size:15px;overflow-wrap:anywhere}
 #threadsPage .mb-item-meta{display:block;margin-top:6px;font-size:11px;color:#4c6b75;overflow-wrap:anywhere}
 #threadsPage .mb-preset-badge{display:inline-block;border-radius:6px;background:#fef0aa;color:#654b12;padding:2px 7px;margin-top:6px;font-size:11px;font-weight:900}
+#threadsPage .mb-snapshot-card{margin-top:10px;padding:10px;border:1px solid var(--border,#658997);border-radius:10px;overflow-wrap:anywhere}
+#threadsPage .mb-snapshot-note{font-size:11px;line-height:1.55;margin:6px 0;color:var(--muted,#d5e6ee)}
+#threadsPage .mb-snapshot-saved-at{font-size:11px;color:var(--muted,#d5e6ee);margin-top:4px}
+#threadsPage .mb-snapshot-summary{font-size:12px;font-weight:700;line-height:1.65;margin-top:8px;overflow-wrap:anywhere}
+#threadsPage .mb-snapshot-details{margin-top:7px}
+#threadsPage .mb-snapshot-details summary{cursor:pointer;font-size:12px;font-weight:900;padding:6px 0;line-height:1.5}
+#threadsPage .mb-snapshot-member{margin:6px 0;padding:8px;border:1px solid var(--border,#658997);border-radius:8px;font-size:12px}
+#threadsPage .mb-snapshot-member b,#threadsPage .mb-snapshot-member small{display:block;line-height:1.6}
+#threadsPage .mb-snapshot-member small{font-size:11px;color:var(--muted,#d5e6ee);margin-top:3px}
+#threadsPage .mb-snapshot-shared{font-size:12px;line-height:1.6;margin-top:5px}
+
 #threadsPage .mb-topic h3{font-size:18px;margin:0 0 5px;overflow-wrap:anywhere}
 #threadsPage .mb-content{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;line-height:1.7}
 #threadsPage .mb-meta{color:#b8d6dc;font-size:11px;overflow-wrap:anywhere}
@@ -6421,12 +6431,52 @@ function v2Bind(){
 }
 
 /* ===== Version3: 端末内プリセット保存 / 任意の2枠を個別比較 ===== */
-var V3_PRESET_KEY='monbus_v4_party_presets_v1';
+var V3_PRESET_KEY='monbus_v3_party_presets_v1';
 var V3_PRESET_MAX=50;
 var v3Presets=[],v3PresetSelectedId='';
 function v3PresetCopy(obj){return JSON.parse(JSON.stringify(obj));}
 function v3PresetMessage(s){var el=$('v3PresetStatus');if(el)el.textContent=s;}
+var V4_OLD_PRESET_KEY='monbus_v4_party_presets_v1';
+var V4_PRESET_IMPORT_DONE_KEY='monbus_v4_presets_imported_into_v3_v1';
+function v3ImportOldV4PresetsOnce(){
+ try{
+  if(localStorage.getItem(V4_PRESET_IMPORT_DONE_KEY)==='done')return;
+  var oldText=localStorage.getItem(V4_OLD_PRESET_KEY);
+  if(!oldText)return;
+  var source=JSON.parse(oldText);
+  if(!Array.isArray(source))return;
+  var newText=localStorage.getItem(V3_PRESET_KEY);
+  var dest=newText?JSON.parse(newText):[];
+  // If the canonical data is invalid, leave it untouched for manual recovery.
+  if(!Array.isArray(dest))return;
+  function valid(p){return !!(p&&typeof p.id==='string'&&typeof p.name==='string'&&p.state&&Array.isArray(p.state.slots)&&Array.isArray(p.results));}
+  var merged=dest.slice(),added=0,overflow=false;
+  source.filter(valid).forEach(function(p){
+   var same=merged.find(function(x){return x&&x.id===p.id;});
+   if(same&&JSON.stringify(same)===JSON.stringify(p))return;
+   // Keep the Version3 original even if the old Version4 copy has the same ID.
+   // A differing copy gets its own ID, so no edits are silently discarded.
+   if(merged.length>=V3_PRESET_MAX){overflow=true;return;}
+   var saved=p;
+   if(same){
+    saved=Object.assign({},p,{
+     id:p.id+'-from-v4-'+Math.random().toString(36).slice(2,9),
+     name:(p.name+'（旧V4）').slice(0,40),
+     importedFromV4Id:p.id
+    });
+   }
+   // Avoid duplicate old-V4 revisions after a partial migration or retry.
+   if(same&&merged.some(function(x){return x&&x.importedFromV4Id===p.id;}))return;
+   merged.push(saved);added++;
+  });
+  if(added)localStorage.setItem(V3_PRESET_KEY,JSON.stringify(merged));
+  // Mark complete only if every source row could be merged. The original is kept.
+  if(!overflow)localStorage.setItem(V4_PRESET_IMPORT_DONE_KEY,'done');
+  else console.warn('旧Version4プリセットの一部は最大50件のため未移行です。旧保存領域は保持しました。');
+ }catch(e){console.warn('旧Version4プリセットの引継ぎをスキップしました。旧保存データは保持しています。',e);}
+}
 function v3PresetRead(){
+ v3ImportOldV4PresetsOnce();
  try{
   var data=JSON.parse(localStorage.getItem(V3_PRESET_KEY)||'[]');
   return Array.isArray(data)?data.filter(function(p){return p&&typeof p.id==='string'&&typeof p.name==='string'&&p.state&&Array.isArray(p.state.slots)&&Array.isArray(p.results);}).slice(0,V3_PRESET_MAX):[];
@@ -6464,6 +6514,7 @@ function v3PresetRefresh(){
  $('v3PresetCompareToggle').disabled=!v3Presets.length;
  ['v3PresetLoad','v3PresetOverwrite','v3PresetRename','v3PresetDelete'].forEach(function(id){$(id).disabled=!v3PresetSelectedId;});
  v3PresetRenderComparison();
+ if(typeof mbFillPresets==='function')mbFillPresets();
 }
 function v3PresetSaveNew(){
  var name=$('v3PresetName').value.trim().slice(0,40);
@@ -6668,6 +6719,11 @@ function v3PresetBind(){
  $('v3PresetSlot').addEventListener('change',v3PresetRenderComparison);
  $('v3CurrentSlot').addEventListener('change',v3PresetRenderComparison);
  $('v3CompareAllDetails').addEventListener('toggle',v3PresetRenderAllComparison);
+ window.addEventListener('storage',function(e){
+  if(e.key!==V3_PRESET_KEY)return;
+  v3Presets=v3PresetRead();
+  v3PresetRefresh();
+ });
  v3PresetRefresh();
 }
 
@@ -7463,17 +7519,60 @@ function mbFillPresets(){
   });if(Array.from(sel.options).some(function(o){return o.value===prev}))sel.value=prev;
  });
 }
+/* スレッド添付は「投稿ボタンを押した時点」の完全なコピーをJSONBへ保存。
+   個人プリセットのIDを参照しないため、その後の上書き・名前変更・削除と独立する。 */
 function mbPresetFromSelect(selectId){
- var id=$(selectId).value;if(!id)return {preset_name:null,preset_data:null};
- var p=v3Presets.find(function(x){return x.id===id;});
- if(!p||!p.state||!Array.isArray(p.state.slots)||p.state.slots.length!==5||!Array.isArray(p.results)||p.results.length!==5)throw Error('このプリセットの形式は公開できません。');
- var data={state:v3PresetCopy(p.state),results:v3PresetCopy(p.results),names:v3PresetCopy(p.names||[])};
- if(JSON.stringify(data).length>18000)throw Error('プリセットの容量が大きすぎます。');
- return {preset_name:p.name.slice(0,40),preset_data:data};
+ var selected=$(selectId),id=selected&&selected.value;
+ if(!id)return {preset_name:null,preset_data:null};
+ var original=v3Presets.find(function(x){return x.id===id;});
+ if(!original||!original.state||!Array.isArray(original.state.slots)||original.state.slots.length!==5||!Array.isArray(original.results)||original.results.length!==5)throw Error('このプリセットの形式は公開できません。');
+ // 名前・装備・パッシブ・最終予測値は保存されたプリセットの状態を複製する。
+ // 現在の計算欄やあとから変更される個人プリセットへの参照は保存しない。
+ var shot=v3PresetCopy({state:original.state,results:original.results,names:original.names||[]});
+ var shared=shot.state.shared||{};
+ shot.forum_snapshot={
+  version:1,
+  captured_at:new Date().toISOString(),
+  passive_names:Array.isArray(shared.passives)?shared.passives.map(function(p){return p?v2Name('passives',p):'未選択';}):[],
+  oipoka_name:shared.oipoka?v2Name('passives',shared.oipoka):'未選択'
+ };
+ if(JSON.stringify(shot).length>18000)throw Error('プリセットの容量が大きすぎます。');
+ return {preset_name:String(original.name).slice(0,40),preset_data:shot};
 }
+/* 画面の表示はDBのpreset_dataだけから組み立てる（v3Presetsは参照しない）。
+   旧スレッドのJSONBにも互換性を維持する。 */
 function mbPresetCard(record,where){
- if(!record.preset_data||!record.preset_name)return '';
- return '<div><span class="mb-preset-badge">編成プリセット：'+esc(record.preset_name)+'</span>'+
+ if(!record||!record.preset_data||!record.preset_name)return '';
+ var data=record.preset_data;
+ if(!data.state||!Array.isArray(data.state.slots)||data.state.slots.length!==5)return '';
+ var names=Array.isArray(data.names)?data.names:[];
+ var results=Array.isArray(data.results)?data.results:[];
+ var snap=data.forum_snapshot||{};
+ var savedAt=snap.captured_at||record.created_at||'';
+ var summary=data.state.slots.map(function(slot,i){
+  var n=names[i]||{};
+  return (i+1)+'. '+String(n.character||'未選択');
+ }).join(' / ');
+ var rows=data.state.slots.map(function(slot,i){
+  var n=names[i]||{},r=results[i];
+  var parts=(r&&typeof r==='object')?v2Stats.map(function(k){
+   var v=Number(r[k]);return v2Labels[k]+': '+(Number.isFinite(v)?v.toLocaleString('ja-JP'):'—');
+  }).join(' / '):'記録なし';
+  return '<div class="mb-snapshot-member"><b>'+(i+1)+'. '+esc(n.character||'未選択')+'</b>'+ 
+    '<small>武器：'+esc(n.weapon||'未選択')+' / タリスマン：'+esc(n.talisman||'未選択')+'</small>'+ 
+    '<small>'+esc(parts)+'</small></div>';
+ }).join('');
+ var shared=data.state.shared||{},guildNames={normal:'ギルドバトル以外',guild:'ギルドバトル中',attack:'ギルドバトル攻撃時',oipoka:'ギルドバトルおいポカ時'};
+ var passiveText='';
+ if(Array.isArray(snap.passive_names)&&snap.passive_names.length){
+  passiveText='<div class="mb-snapshot-shared">パッシブ：'+esc(snap.passive_names.join(' / '))+'</div>';
+ }
+ var guildText='<div class="mb-snapshot-shared">ギルド：'+esc(guildNames[shared.guild]||'未設定')+'</div>';
+ var dateText=savedAt?'<div class="mb-snapshot-saved-at">添付時点：'+esc(mbFmtDate(savedAt))+'</div>':'';
+ return '<div class="mb-snapshot-card"><span class="mb-preset-badge">編成プリセット（投稿時の保存版）：'+esc(record.preset_name)+'</span>'+ 
+  '<div class="mb-snapshot-note">投稿後に個人のプリセットを変更・削除しても、この編成は変更されません。</div>'+dateText+
+  '<div class="mb-snapshot-summary">'+esc(summary)+'</div>'+ 
+  '<details class="mb-snapshot-details"><summary>投稿時の5体編成・予測ステータスを見る</summary>'+rows+passiveText+guildText+'</details>'+ 
   '<div class="mb-commands"><button type="button" class="mb-action" data-mb-import="'+where+':'+Number(record.id)+'">この端末に保存</button></div></div>';
 }
 function mbImportRecord(record){
@@ -7625,7 +7724,7 @@ async function mbSubmitThread(ev){ev.preventDefault();if(mbForumBusy)return;
  if(!name||name.length>18||title.length<4||title.length>80||!content||content.length>1000){alert('入力文字数を確認してください。');return;}
  if(mbIsUrl(title)||mbIsUrl(content)){alert('不正投稿対策のため外部リンクは書き込めません。');return;}
  mbForumBusy=true;try{
-  var user=await mbEnsureUser();var extra=mbPresetFromSelect('mbThreadPreset');
+  var extra=mbPresetFromSelect('mbThreadPreset');var user=await mbEnsureUser();
   var payload=Object.assign({user_id:user.id,display_name:name,title:title,content:content},extra);
   var r=await supabaseClient.from('mb_forum_threads').insert(payload).select('id').single();if(r.error)throw r.error;
   try{localStorage.setItem('mb_forum_display_name',name);}catch(e){}
@@ -7644,7 +7743,7 @@ async function mbSubmitReply(ev){ev.preventDefault();if(mbForumBusy||!mbForumAct
  if(content.length<1||content.length>1000){alert('本文は1～1000文字で入力してください。');return;}
  if(mbIsUrl(content)){alert('外部リンクを含む投稿はできません。');return;}
  mbForumBusy=true;try{
-  var user=await mbEnsureUser();var extra=mbPresetFromSelect('mbReplyPreset');
+  var extra=mbPresetFromSelect('mbReplyPreset');var user=await mbEnsureUser();
   var r=await supabaseClient.from('mb_forum_replies').insert(Object.assign({thread_id:mbForumActiveId,user_id:user.id,display_name:name.slice(0,18),content:content},extra));
   if(r.error)throw r.error;try{localStorage.setItem('mb_forum_display_name',name);}catch(e){}
   $('mbReplyForm').reset();
